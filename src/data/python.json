@@ -1,0 +1,388 @@
+[
+  {
+    "id": "py-var-01",
+    "language": "python",
+    "category": "Variables & Types",
+    "topic": "Dynamic Typing",
+    "difficulty": "beginner",
+    "front": "How does Python handle variable types?",
+    "explanation": "Python is dynamically typed — variables don't have fixed types. The type is determined at runtime by the value assigned. You can reassign a variable to any type. Use type() to check and isinstance() for type checking.",
+    "code": "x = 42          # int\nx = 'hello'     # now a string — no error\nx = [1, 2, 3]   # now a list\n\ntype(x)         # <class 'list'>\nisinstance(x, list)  # True\n\n# Type hints (optional, not enforced)\ndef greet(name: str) -> str:\n    return f'Hello, {name}'\n\n# Multiple assignment\na, b, c = 1, 2, 3\nx = y = z = 0",
+    "tags": [
+      "variables",
+      "types",
+      "dynamic-typing"
+    ],
+    "quiz": {
+      "question": "Python variables are...",
+      "options": [
+        "Statically typed",
+        "Dynamically typed",
+        "Untyped",
+        "Optionally typed at compile time"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-var-02",
+    "language": "python",
+    "category": "Variables & Types",
+    "topic": "Core Data Types",
+    "difficulty": "beginner",
+    "front": "What are Python's core data types?",
+    "explanation": "Python has: int (arbitrary precision), float, str, bool, None, list, tuple, dict, set, bytes. Lists are mutable, tuples are immutable. Everything is an object.",
+    "code": "# Numbers\nage = 42              # int (arbitrary precision)\npi = 3.14159          # float\nbig = 10 ** 100       # no overflow!\n\n# Strings\nname = 'Ada'          # or \"Ada\"\nmulti = '''line 1\nline 2'''\n\n# Collections\nitems = [1, 2, 3]     # list (mutable)\ncoord = (10, 20)      # tuple (immutable)\nprefs = {'theme': 'dark'}  # dict\ntags = {1, 2, 3}      # set\n\n# Boolean & None\nactive = True\nresult = None",
+    "tags": [
+      "types",
+      "int",
+      "str",
+      "list",
+      "dict"
+    ],
+    "quiz": {
+      "question": "Python integers can be...",
+      "options": [
+        "Max 64-bit",
+        "Max 128-bit",
+        "Arbitrary precision",
+        "Max 32-bit"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "py-var-03",
+    "language": "python",
+    "category": "Variables & Types",
+    "topic": "f-strings",
+    "difficulty": "beginner",
+    "front": "How do f-strings work?",
+    "explanation": "f-strings (formatted string literals) embed expressions inside strings using f'...{expr}...'. They support any expression, formatting specs, and are the preferred way to build strings in modern Python.",
+    "code": "name = 'Ada'\nage = 36\n\n# Basic interpolation\nf'Hello, {name}!'          # 'Hello, Ada!'\nf'In 10 years: {age + 10}' # 'In 10 years: 46'\n\n# Format specs\npi = 3.14159\nf'{pi:.2f}'       # '3.14'\nf'{1000000:,}'    # '1,000,000'\nf'{42:08b}'       # '00101010' (binary)\n\n# Expressions\nf'{name.upper()}'           # 'ADA'\nf'{\"even\" if age % 2 == 0 else \"odd\"}'  # 'even'\n\n# Debug (Python 3.8+)\nf'{name=}'  # \"name='Ada'\"",
+    "tags": [
+      "strings",
+      "f-strings",
+      "formatting"
+    ],
+    "quiz": {
+      "question": "f-strings are prefixed with...",
+      "options": [
+        "s",
+        "$",
+        "f",
+        "fmt"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "py-func-01",
+    "language": "python",
+    "category": "Functions",
+    "topic": "Function Basics",
+    "difficulty": "beginner",
+    "front": "How do Python functions work?",
+    "explanation": "Functions are defined with def. They support default arguments, *args for variable positional args, **kwargs for variable keyword args. Functions are first-class objects — you can pass them around like values.",
+    "code": "# Basic function\ndef greet(name, greeting='Hello'):\n    return f'{greeting}, {name}!'\n\ngreet('Ada')             # 'Hello, Ada!'\ngreet('Ada', 'Hey')      # 'Hey, Ada!'\n\n# *args and **kwargs\ndef log(*args, **kwargs):\n    print(args)    # tuple of positional args\n    print(kwargs)  # dict of keyword args\n\nlog(1, 2, 3, level='info')\n# (1, 2, 3)\n# {'level': 'info'}\n\n# Functions as values\ndef apply(fn, x):\n    return fn(x)\n\napply(str.upper, 'hello')  # 'HELLO'",
+    "tags": [
+      "functions",
+      "args",
+      "kwargs",
+      "def"
+    ],
+    "quiz": {
+      "question": "*args collects arguments into a...",
+      "options": [
+        "List",
+        "Tuple",
+        "Dict",
+        "Set"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-func-02",
+    "language": "python",
+    "category": "Functions",
+    "topic": "Lambda Functions",
+    "difficulty": "beginner",
+    "front": "What are lambda functions?",
+    "explanation": "Lambda creates small anonymous functions in a single expression. Limited to one expression (no statements). Commonly used with map, filter, sorted, and as callbacks.",
+    "code": "# Lambda syntax\nsquare = lambda x: x ** 2\nsquare(5)  # 25\n\nadd = lambda a, b: a + b\nadd(3, 4)  # 7\n\n# With sorted\nusers = [('Ada', 36), ('Bob', 25), ('Cat', 42)]\nsorted(users, key=lambda u: u[1])\n# [('Bob', 25), ('Ada', 36), ('Cat', 42)]\n\n# With map and filter\nnums = [1, 2, 3, 4, 5]\nlist(map(lambda x: x ** 2, nums))     # [1, 4, 9, 16, 25]\nlist(filter(lambda x: x > 3, nums))   # [4, 5]",
+    "tags": [
+      "lambda",
+      "functions",
+      "anonymous"
+    ],
+    "quiz": {
+      "question": "Lambda is limited to...",
+      "options": [
+        "One line of code",
+        "One expression",
+        "One argument",
+        "One return value"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-func-03",
+    "language": "python",
+    "category": "Functions",
+    "topic": "List Comprehensions",
+    "difficulty": "intermediate",
+    "front": "How do list comprehensions work?",
+    "explanation": "List comprehensions are a concise way to create lists: [expr for item in iterable if condition]. They replace map+filter patterns with cleaner syntax. Dict and set comprehensions use {key: val for ...} and {val for ...}.",
+    "code": "# Basic\nsquares = [x**2 for x in range(10)]\n# [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]\n\n# With condition\nevens = [x for x in range(20) if x % 2 == 0]\n\n# Nested\nmatrix = [[1,2,3], [4,5,6]]\nflat = [n for row in matrix for n in row]\n# [1, 2, 3, 4, 5, 6]\n\n# Dict comprehension\nword_lengths = {w: len(w) for w in ['hello', 'world']}\n# {'hello': 5, 'world': 5}\n\n# Set comprehension\nunique_lengths = {len(w) for w in ['hi', 'hey', 'yo']}\n# {2, 3}",
+    "tags": [
+      "comprehensions",
+      "lists",
+      "dict",
+      "set"
+    ],
+    "quiz": {
+      "question": "List comprehensions replace...",
+      "options": [
+        "for loops only",
+        "map and filter",
+        "reduce only",
+        "all loops"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-func-04",
+    "language": "python",
+    "category": "Functions",
+    "topic": "Decorators",
+    "difficulty": "advanced",
+    "front": "What are decorators?",
+    "explanation": "Decorators wrap a function to extend its behavior without modifying it. The @decorator syntax is sugar for func = decorator(func). Common uses: logging, timing, caching, auth, and validation.",
+    "code": "import functools, time\n\n# Simple decorator\ndef timer(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        start = time.time()\n        result = func(*args, **kwargs)\n        elapsed = time.time() - start\n        print(f'{func.__name__}: {elapsed:.4f}s')\n        return result\n    return wrapper\n\n@timer\ndef slow_function():\n    time.sleep(1)\n    return 'done'\n\nslow_function()  # prints: slow_function: 1.0012s\n\n# Built-in decorators\nfrom functools import lru_cache\n\n@lru_cache(maxsize=128)\ndef fibonacci(n):\n    if n < 2: return n\n    return fibonacci(n-1) + fibonacci(n-2)",
+    "tags": [
+      "decorators",
+      "functions",
+      "patterns",
+      "wrapping"
+    ],
+    "quiz": {
+      "question": "@decorator is sugar for...",
+      "options": [
+        "decorator.func()",
+        "func = decorator(func)",
+        "func.decorate()",
+        "decorator(func())"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-class-01",
+    "language": "python",
+    "category": "Classes",
+    "topic": "Classes & OOP",
+    "difficulty": "intermediate",
+    "front": "How do Python classes work?",
+    "explanation": "Classes use the class keyword. __init__ is the constructor, self refers to the instance. Python supports single and multiple inheritance, properties, class methods, static methods, and dunder methods.",
+    "code": "class User:\n    # Class variable\n    count = 0\n\n    def __init__(self, name, email):\n        self.name = name      # Instance variable\n        self.email = email\n        User.count += 1\n\n    def greet(self):\n        return f'Hi, I\\'m {self.name}'\n\n    @property\n    def domain(self):\n        return self.email.split('@')[1]\n\n    @classmethod\n    def from_dict(cls, data):\n        return cls(data['name'], data['email'])\n\n    @staticmethod\n    def validate_email(email):\n        return '@' in email\n\n    def __repr__(self):\n        return f'User({self.name!r})'\n\nuser = User('Ada', 'ada@example.com')\nuser.domain  # 'example.com'",
+    "tags": [
+      "classes",
+      "oop",
+      "self",
+      "property"
+    ],
+    "quiz": {
+      "question": "self refers to...",
+      "options": [
+        "The class itself",
+        "The current instance",
+        "The parent class",
+        "The module"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-class-02",
+    "language": "python",
+    "category": "Classes",
+    "topic": "Dunder Methods",
+    "difficulty": "intermediate",
+    "front": "What are dunder (magic) methods?",
+    "explanation": "Dunder methods (__name__) let you define how objects behave with built-in operations: __str__ for str(), __len__ for len(), __getitem__ for indexing, __iter__ for iteration. They make your classes work naturally with Python syntax.",
+    "code": "class Vector:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __repr__(self):\n        return f'Vector({self.x}, {self.y})'\n\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n\n    def __len__(self):\n        return int((self.x**2 + self.y**2) ** 0.5)\n\n    def __iter__(self):\n        yield self.x\n        yield self.y\n\nv1 = Vector(3, 4)\nv2 = Vector(1, 2)\nv1 + v2        # Vector(4, 6)\nlen(v1)        # 5\nlist(v1)       # [3, 4]",
+    "tags": [
+      "dunder",
+      "magic-methods",
+      "classes",
+      "operators"
+    ],
+    "quiz": {
+      "question": "__add__ enables the use of...",
+      "options": [
+        "+ operator",
+        "- operator",
+        "[] indexing",
+        "() calling"
+      ],
+      "answer": 0
+    }
+  },
+  {
+    "id": "py-err-01",
+    "language": "python",
+    "category": "Error Handling",
+    "topic": "try / except / finally",
+    "difficulty": "beginner",
+    "front": "How does Python error handling work?",
+    "explanation": "try/except handles exceptions. except can catch specific types. else runs if no exception. finally always runs. raise creates exceptions. Custom exceptions extend Exception.",
+    "code": "try:\n    result = int('not a number')\nexcept ValueError as e:\n    print(f'Bad value: {e}')\nexcept (TypeError, KeyError):\n    print('Type or key error')\nelse:\n    print(f'Success: {result}')  # only if no error\nfinally:\n    print('Always runs')\n\n# Raise custom exceptions\nclass InsufficientFunds(Exception):\n    def __init__(self, balance, amount):\n        self.balance = balance\n        self.amount = amount\n        super().__init__(\n            f'Need {amount}, have {balance}'\n        )\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise InsufficientFunds(balance, amount)\n    return balance - amount",
+    "tags": [
+      "exceptions",
+      "try-except",
+      "error-handling"
+    ],
+    "quiz": {
+      "question": "The else block runs when...",
+      "options": [
+        "An error occurs",
+        "No error occurs",
+        "Always",
+        "Never"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-data-01",
+    "language": "python",
+    "category": "Data Structures",
+    "topic": "Dictionaries",
+    "difficulty": "beginner",
+    "front": "How do Python dictionaries work?",
+    "explanation": "Dicts store key-value pairs with O(1) lookup. Keys must be hashable (immutable). get() with default avoids KeyError. Dict comprehensions, merging with |, and unpacking with ** are common patterns.",
+    "code": "# Create\nuser = {'name': 'Ada', 'age': 36}\nuser = dict(name='Ada', age=36)\n\n# Access\nuser['name']           # 'Ada'\nuser.get('city', 'N/A')  # 'N/A' (no KeyError)\n\n# Modify\nuser['city'] = 'Austin'\nuser.update({'age': 37, 'role': 'dev'})\n\n# Iterate\nfor key, val in user.items():\n    print(f'{key}: {val}')\n\n# Merge (Python 3.9+)\ndefaults = {'theme': 'dark', 'lang': 'en'}\nprefs = {'theme': 'light'}\nmerged = defaults | prefs  # {'theme': 'light', 'lang': 'en'}\n\n# Comprehension\nsquares = {x: x**2 for x in range(5)}",
+    "tags": [
+      "dict",
+      "dictionaries",
+      "data-structures"
+    ],
+    "quiz": {
+      "question": "dict.get(key, default) returns default when...",
+      "options": [
+        "Key exists",
+        "Key doesn't exist",
+        "Value is None",
+        "Always"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-data-02",
+    "language": "python",
+    "category": "Data Structures",
+    "topic": "Slicing",
+    "difficulty": "beginner",
+    "front": "How does slicing work in Python?",
+    "explanation": "Slicing extracts portions of sequences using [start:stop:step]. Works on lists, strings, tuples. Negative indices count from the end. Omit start/stop to go from beginning/to end.",
+    "code": "nums = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n\nnums[2:5]      # [2, 3, 4]\nnums[:3]       # [0, 1, 2]\nnums[7:]       # [7, 8, 9]\nnums[-3:]      # [7, 8, 9]\nnums[::2]      # [0, 2, 4, 6, 8] (every 2nd)\nnums[::-1]     # [9, 8, 7, ...] (reversed)\n\n# Strings too\n'Hello, World!'[7:12]  # 'World'\n'abcdef'[::-1]          # 'fedcba'\n\n# Slice assignment (lists)\nnums[2:5] = [20, 30]   # replace slice\n# [0, 1, 20, 30, 5, 6, 7, 8, 9]",
+    "tags": [
+      "slicing",
+      "lists",
+      "strings",
+      "indexing"
+    ],
+    "quiz": {
+      "question": "nums[::-1] does what?",
+      "options": [
+        "Gets first element",
+        "Gets last element",
+        "Reverses the sequence",
+        "Removes last element"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "py-iter-01",
+    "language": "python",
+    "category": "Iteration",
+    "topic": "Generators",
+    "difficulty": "intermediate",
+    "front": "What are Python generators?",
+    "explanation": "Generators use yield to produce values lazily — one at a time, on demand. They're memory-efficient for large sequences. Generator expressions use () instead of []. They maintain state between yields.",
+    "code": "# Generator function\ndef countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nfor num in countdown(5):\n    print(num)  # 5, 4, 3, 2, 1\n\n# Generator expression\nsquares = (x**2 for x in range(1000000))\nnext(squares)  # 0\nnext(squares)  # 1 (computed on demand)\n\n# Memory comparison\nimport sys\nlist_comp = [x**2 for x in range(10000)]\ngen_expr = (x**2 for x in range(10000))\nsys.getsizeof(list_comp)  # ~87,616 bytes\nsys.getsizeof(gen_expr)   # ~208 bytes",
+    "tags": [
+      "generators",
+      "yield",
+      "lazy-evaluation",
+      "memory"
+    ],
+    "quiz": {
+      "question": "Generators produce values...",
+      "options": [
+        "All at once",
+        "Lazily, on demand",
+        "In reverse",
+        "Randomly"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-mod-01",
+    "language": "python",
+    "category": "Modules",
+    "topic": "Imports & Packages",
+    "difficulty": "beginner",
+    "front": "How do Python imports work?",
+    "explanation": "import loads modules. from...import gets specific names. Packages are directories with __init__.py. Use relative imports within packages. if __name__ == '__main__' guards script execution.",
+    "code": "# Import entire module\nimport os\nos.path.join('a', 'b')\n\n# Import specific names\nfrom pathlib import Path\nfrom collections import defaultdict, Counter\n\n# Alias\nimport numpy as np\nfrom datetime import datetime as dt\n\n# Relative imports (in packages)\nfrom . import sibling_module\nfrom ..utils import helper\n\n# Guard for script vs import\nif __name__ == '__main__':\n    main()  # only runs when executed directly",
+    "tags": [
+      "imports",
+      "modules",
+      "packages",
+      "__name__"
+    ],
+    "quiz": {
+      "question": "if __name__ == '__main__' runs when...",
+      "options": [
+        "Module is imported",
+        "Script is executed directly",
+        "Module is reloaded",
+        "Always"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-ctx-01",
+    "language": "python",
+    "category": "Patterns",
+    "topic": "Context Managers",
+    "difficulty": "intermediate",
+    "front": "What are context managers (with statement)?",
+    "explanation": "Context managers handle setup/teardown using the with statement. They ensure cleanup happens even if exceptions occur. Files, locks, and database connections commonly use them. Create custom ones with __enter__/__exit__ or @contextmanager.",
+    "code": "# File handling (auto-closes)\nwith open('data.txt', 'r') as f:\n    content = f.read()\n# f is automatically closed here\n\n# Custom context manager\nfrom contextlib import contextmanager\n\n@contextmanager\ndef timer(label):\n    import time\n    start = time.time()\n    yield  # code inside 'with' runs here\n    elapsed = time.time() - start\n    print(f'{label}: {elapsed:.4f}s')\n\nwith timer('Processing'):\n    # expensive operation\n    sum(range(1000000))\n# prints: Processing: 0.0312s",
+    "tags": [
+      "context-manager",
+      "with",
+      "cleanup",
+      "patterns"
+    ],
+    "quiz": {
+      "question": "with ensures...",
+      "options": [
+        "Faster execution",
+        "Cleanup even on exceptions",
+        "Type safety",
+        "Thread safety"
+      ],
+      "answer": 1
+    }
+  }
+]

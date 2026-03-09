@@ -1,0 +1,232 @@
+[
+  {
+    "id": "php-var-01",
+    "language": "php",
+    "category": "Variables & Types",
+    "topic": "Variable Basics",
+    "difficulty": "beginner",
+    "front": "How do PHP variables work?",
+    "explanation": "PHP variables start with $, are dynamically typed, and case-sensitive. PHP has scalar types (int, float, string, bool), compound types (array, object), and special types (null, resource). Type juggling converts between types automatically.",
+    "code": "<?php\n$name = 'Ada';          // string\n$age = 36;              // int\n$pi = 3.14;             // float\n$active = true;         // bool\n$items = [1, 2, 3];    // array\n$nothing = null;        // null\n\n// Type checking\ngettype($name);         // 'string'\nis_string($name);       // true\nisset($name);           // true\nempty('');              // true\n\n// Type casting\n$str = (string) 42;     // '42'\n$int = (int) '42abc';   // 42\n$bool = (bool) '';      // false",
+    "tags": [
+      "variables",
+      "types",
+      "casting"
+    ],
+    "quiz": {
+      "question": "PHP variables start with...",
+      "options": [
+        "@",
+        "#",
+        "$",
+        "%"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "php-var-02",
+    "language": "php",
+    "category": "Variables & Types",
+    "topic": "Arrays",
+    "difficulty": "beginner",
+    "front": "How do PHP arrays work?",
+    "explanation": "PHP arrays are ordered maps that serve as lists, dicts, stacks, and queues. Indexed arrays use numeric keys, associative arrays use string keys. array_map, array_filter, and array_reduce enable functional patterns.",
+    "code": "<?php\n// Indexed array\n$fruits = ['apple', 'banana', 'cherry'];\n$fruits[0];  // 'apple'\n\n// Associative array\n$user = [\n    'name' => 'Ada',\n    'age' => 36,\n    'city' => 'Austin',\n];\n$user['name'];  // 'Ada'\n\n// Array functions\narray_push($fruits, 'date');\ncount($fruits);  // 4\nin_array('apple', $fruits);  // true\n\n// Functional\n$doubled = array_map(fn($n) => $n * 2, [1,2,3]);\n$evens = array_filter([1,2,3,4], fn($n) => $n % 2 === 0);\n\n// Destructuring\n['name' => $name, 'age' => $age] = $user;",
+    "tags": [
+      "arrays",
+      "associative",
+      "indexed"
+    ],
+    "quiz": {
+      "question": "PHP arrays can be...",
+      "options": [
+        "Only indexed",
+        "Only associative",
+        "Both indexed and associative",
+        "Only objects"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "php-func-01",
+    "language": "php",
+    "category": "Functions",
+    "topic": "Functions & Arrow Functions",
+    "difficulty": "beginner",
+    "front": "How do PHP functions and closures work?",
+    "explanation": "Functions are defined with function keyword. PHP has arrow functions (fn() =>) for single expressions and closures with use() for capturing variables. Arrow functions auto-capture by value; closures need explicit use.",
+    "code": "<?php\n// Named function\nfunction greet(string $name, string $greeting = 'Hello'): string {\n    return \"{$greeting}, {$name}!\";\n}\n\n// Closure (captures with use)\n$multiplier = 3;\n$multiply = function($n) use ($multiplier) {\n    return $n * $multiplier;\n};\n$multiply(5);  // 15\n\n// Arrow function (PHP 7.4+)\n$double = fn($n) => $n * 2;\n$double(5);  // 10\n\n// Arrow functions auto-capture\n$prefix = 'Hello';\n$greet = fn($name) => \"{$prefix}, {$name}\";\n$greet('Ada');  // 'Hello, Ada'\n\n// Variadic\nfunction sum(int ...$nums): int {\n    return array_sum($nums);\n}",
+    "tags": [
+      "functions",
+      "closures",
+      "arrow-functions",
+      "use"
+    ],
+    "quiz": {
+      "question": "Arrow functions capture variables...",
+      "options": [
+        "By reference only",
+        "Automatically by value",
+        "With use() keyword",
+        "They can't capture"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "php-class-01",
+    "language": "php",
+    "category": "Classes",
+    "topic": "Classes & OOP",
+    "difficulty": "intermediate",
+    "front": "How do PHP classes work?",
+    "explanation": "PHP has full OOP: classes, interfaces, traits, abstract classes, enums. Visibility modifiers (public, protected, private), constructor promotion, readonly properties, and named arguments make for expressive code.",
+    "code": "<?php\nclass User {\n    // Constructor promotion (PHP 8.0+)\n    public function __construct(\n        private readonly string $name,\n        private string $email,\n        private string $role = 'user',\n    ) {}\n\n    public function getName(): string {\n        return $this->name;\n    }\n\n    public function isAdmin(): bool {\n        return $this->role === 'admin';\n    }\n}\n\n// Inheritance\nclass Admin extends User {\n    public function __construct(string $name, string $email) {\n        parent::__construct($name, $email, 'admin');\n    }\n}\n\n// Interfaces & Traits\ninterface Loggable {\n    public function toLog(): string;\n}\n\ntrait HasTimestamps {\n    public DateTime $createdAt;\n}",
+    "tags": [
+      "classes",
+      "oop",
+      "constructor-promotion",
+      "traits"
+    ],
+    "quiz": {
+      "question": "Constructor promotion was added in PHP...",
+      "options": [
+        "7.0",
+        "7.4",
+        "8.0",
+        "8.1"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "php-class-02",
+    "language": "php",
+    "category": "Classes",
+    "topic": "Enums",
+    "difficulty": "intermediate",
+    "front": "How do PHP enums work?",
+    "explanation": "Enums (PHP 8.1+) define a type with a fixed set of values. They can be pure (no backing value) or backed (string/int). They support methods, interfaces, traits, and constants.",
+    "code": "<?php\n// Pure enum\nenum Status {\n    case Active;\n    case Inactive;\n    case Pending;\n}\n\n$s = Status::Active;\n$s === Status::Active;  // true\n$s->name;               // 'Active'\n\n// Backed enum (with values)\nenum Color: string {\n    case Red = '#FF0000';\n    case Green = '#00FF00';\n    case Blue = '#0000FF';\n\n    public function label(): string {\n        return match($this) {\n            self::Red => 'Red',\n            self::Green => 'Green',\n            self::Blue => 'Blue',\n        };\n    }\n}\n\nColor::Red->value;       // '#FF0000'\nColor::from('#FF0000');  // Color::Red\nColor::tryFrom('bad');   // null",
+    "tags": [
+      "enums",
+      "php8",
+      "types",
+      "backed-enum"
+    ],
+    "quiz": {
+      "question": "Backed enums can use...",
+      "options": [
+        "Only string values",
+        "Only int values",
+        "String or int values",
+        "Any type"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "php-err-01",
+    "language": "php",
+    "category": "Error Handling",
+    "topic": "Exceptions",
+    "difficulty": "beginner",
+    "front": "How does PHP exception handling work?",
+    "explanation": "PHP uses try/catch/finally like most languages. catch can catch multiple types with |. PHP 8 added non-capturing catches and match expressions for cleaner error handling.",
+    "code": "<?php\ntry {\n    $data = json_decode($input, true, 512, JSON_THROW_ON_ERROR);\n    processData($data);\n} catch (JsonException $e) {\n    log('Invalid JSON: ' . $e->getMessage());\n} catch (RuntimeException | InvalidArgumentException $e) {\n    log('Processing error: ' . $e->getMessage());\n} catch (Throwable) {\n    // Non-capturing catch (PHP 8.0+)\n    log('Unknown error occurred');\n} finally {\n    cleanup();\n}\n\n// Custom exception\nclass ValidationException extends RuntimeException {\n    public function __construct(\n        public readonly string $field,\n        string $message,\n    ) {\n        parent::__construct($message);\n    }\n}",
+    "tags": [
+      "exceptions",
+      "try-catch",
+      "error-handling"
+    ],
+    "quiz": {
+      "question": "catch(Throwable) catches...",
+      "options": [
+        "Only Exceptions",
+        "Only Errors",
+        "Both Exceptions and Errors",
+        "Nothing"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "php-mod-01",
+    "language": "php",
+    "category": "Modern PHP",
+    "topic": "Match Expression",
+    "difficulty": "intermediate",
+    "front": "What is the match expression?",
+    "explanation": "match (PHP 8.0+) is a strict comparison version of switch that returns a value. No fall-through, uses strict === comparison, and throws UnhandledMatchError if no arm matches.",
+    "code": "<?php\n// match returns a value\n$status = match($code) {\n    200 => 'OK',\n    301 => 'Moved',\n    404 => 'Not Found',\n    500, 503 => 'Server Error',  // multiple values\n    default => 'Unknown',\n};\n\n// match with no subject\n$category = match(true) {\n    $age < 13 => 'child',\n    $age < 20 => 'teen',\n    $age < 65 => 'adult',\n    default => 'senior',\n};\n\n// vs switch: match uses strict comparison\nmatch(0) {\n    null => 'null',    // doesn't match (0 !== null)\n    false => 'false',  // doesn't match (0 !== false)\n    0 => 'zero',       // matches!\n};",
+    "tags": [
+      "match",
+      "php8",
+      "expressions",
+      "switch"
+    ],
+    "quiz": {
+      "question": "match uses which comparison?",
+      "options": [
+        "Loose ==",
+        "Strict ===",
+        "Type juggling",
+        "spaceship <=>"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "php-mod-02",
+    "language": "php",
+    "category": "Modern PHP",
+    "topic": "Null Safe Operator",
+    "difficulty": "beginner",
+    "front": "What does the null safe operator ?-> do?",
+    "explanation": "The null safe operator ?-> (PHP 8.0+) short-circuits to null if the left side is null, similar to JavaScript's optional chaining. It prevents 'method on null' errors and chains gracefully.",
+    "code": "<?php\n// Without null safe (verbose)\n$city = null;\nif ($user !== null) {\n    $address = $user->getAddress();\n    if ($address !== null) {\n        $city = $address->getCity();\n    }\n}\n\n// With null safe operator\n$city = $user?->getAddress()?->getCity();\n\n// Chaining\n$length = $user?->getName()?->length;\n\n// With null coalescing\n$city = $user?->getAddress()?->getCity() ?? 'Unknown';",
+    "tags": [
+      "null-safe",
+      "php8",
+      "operators",
+      "chaining"
+    ],
+    "quiz": {
+      "question": "$obj?->method() returns null when...",
+      "options": [
+        "method doesn't exist",
+        "$obj is null",
+        "method returns void",
+        "Always"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "php-mod-03",
+    "language": "php",
+    "category": "Modern PHP",
+    "topic": "Named Arguments",
+    "difficulty": "beginner",
+    "front": "How do named arguments work?",
+    "explanation": "Named arguments (PHP 8.0+) let you pass arguments by name instead of position. Skip optional params, improve readability, and combine with positional args (positional must come first).",
+    "code": "<?php\n// Without named args\narray_slice($array, 0, null, true);\n// What does each arg mean?\n\n// With named args — much clearer\narray_slice($array, offset: 0, preserve_keys: true);\n\n// Skip optional parameters\nfunction createUser(\n    string $name,\n    string $email,\n    string $role = 'user',\n    bool $active = true,\n    ?string $avatar = null,\n) {}\n\ncreateUser(\n    name: 'Ada',\n    email: 'ada@test.com',\n    avatar: 'ada.jpg',  // skip role and active\n);\n\n// Order doesn't matter with named args\nhtmlspecialchars(\n    double_encode: false,\n    string: $input,\n);",
+    "tags": [
+      "named-arguments",
+      "php8",
+      "functions"
+    ],
+    "quiz": {
+      "question": "Named arguments let you...",
+      "options": [
+        "Only use strings",
+        "Skip optional parameters",
+        "Avoid type hints",
+        "Create variables"
+      ],
+      "answer": 1
+    }
+  }
+]

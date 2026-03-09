@@ -1,0 +1,1420 @@
+[
+  {
+    "id": "js-var-01",
+    "language": "javascript",
+    "category": "Variables & Types",
+    "topic": "let, const, and var",
+    "difficulty": "beginner",
+    "front": "What are the differences between let, const, and var?",
+    "explanation": "var is function-scoped and hoisted. let and const are block-scoped. const cannot be reassigned after declaration (but objects/arrays it references can still be mutated). Prefer const by default, use let when you need reassignment, and avoid var in modern code.",
+    "code": "var x = 1;    // function-scoped, hoisted\nlet y = 2;    // block-scoped, not hoisted\nconst z = 3;  // block-scoped, cannot reassign\n\nif (true) {\n  var a = 'visible outside';\n  let b = 'block only';\n}\n\nconsole.log(a); // 'visible outside'\nconsole.log(b); // ReferenceError",
+    "tags": [
+      "variables",
+      "scope",
+      "hoisting"
+    ],
+    "quiz": {
+      "question": "Which declaration is function-scoped rather than block-scoped?",
+      "options": [
+        "let",
+        "const",
+        "var",
+        "All three"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-var-02",
+    "language": "javascript",
+    "category": "Variables & Types",
+    "topic": "Primitive Types",
+    "difficulty": "beginner",
+    "front": "What are JavaScript's 7 primitive types?",
+    "explanation": "Primitives are immutable values stored directly in the variable. They are: string, number, bigint, boolean, undefined, null, and symbol. Everything else (objects, arrays, functions) is a reference type.",
+    "code": "typeof 'hello'     // 'string'\ntypeof 42          // 'number'\ntypeof 42n         // 'bigint'\ntypeof true        // 'boolean'\ntypeof undefined   // 'undefined'\ntypeof null        // 'object' (historical bug)\ntypeof Symbol()    // 'symbol'",
+    "tags": [
+      "types",
+      "primitives",
+      "typeof"
+    ],
+    "quiz": {
+      "question": "What does typeof null return?",
+      "options": [
+        "'null'",
+        "'undefined'",
+        "'object'",
+        "'boolean'"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-var-03",
+    "language": "javascript",
+    "category": "Variables & Types",
+    "topic": "Type Coercion",
+    "difficulty": "intermediate",
+    "front": "How does type coercion work with == vs ===?",
+    "explanation": "The == operator performs type coercion before comparing, which can lead to surprising results. The === operator (strict equality) checks both value and type with no coercion. Always prefer === unless you have a specific reason for loose comparison.",
+    "code": "// Loose equality (coerces types)\n0 == ''           // true\n0 == '0'          // true\n'' == '0'         // false\nnull == undefined // true\n\n// Strict equality (no coercion)\n0 === ''          // false\n0 === '0'         // false\nnull === undefined // false\n\n// Rule of thumb: always use ===",
+    "tags": [
+      "coercion",
+      "equality",
+      "comparison"
+    ],
+    "quiz": {
+      "question": "What does 0 == '' evaluate to?",
+      "options": [
+        "true",
+        "false",
+        "TypeError",
+        "undefined"
+      ],
+      "answer": 0
+    }
+  },
+  {
+    "id": "js-var-04",
+    "language": "javascript",
+    "category": "Variables & Types",
+    "topic": "Truthy & Falsy",
+    "difficulty": "beginner",
+    "front": "What are the falsy values in JavaScript?",
+    "explanation": "There are exactly 8 falsy values: false, 0, -0, 0n, '' (empty string), null, undefined, and NaN. Everything else is truthy — including empty arrays [], empty objects {}, and the string 'false'.",
+    "code": "// The 8 falsy values\nBoolean(false)     // false\nBoolean(0)         // false\nBoolean(-0)        // false\nBoolean(0n)        // false\nBoolean('')        // false\nBoolean(null)      // false\nBoolean(undefined) // false\nBoolean(NaN)       // false\n\n// Surprising truthy values\nBoolean([])        // true (empty array)\nBoolean({})        // true (empty object)\nBoolean('false')   // true (non-empty string)",
+    "tags": [
+      "truthy",
+      "falsy",
+      "coercion",
+      "boolean"
+    ],
+    "quiz": {
+      "question": "Is an empty array [] truthy or falsy?",
+      "options": [
+        "Truthy",
+        "Falsy",
+        "Neither",
+        "Depends on context"
+      ],
+      "answer": 0
+    }
+  },
+  {
+    "id": "js-var-05",
+    "language": "javascript",
+    "category": "Variables & Types",
+    "topic": "Template Literals",
+    "difficulty": "beginner",
+    "front": "How do template literals work?",
+    "explanation": "Template literals use backticks (`) instead of quotes. They support string interpolation with ${expression}, multi-line strings without \\n, and tagged templates for custom processing.",
+    "code": "const name = 'Ada';\nconst age = 36;\n\n// Interpolation\nconst greeting = `Hello, ${name}!`;\n\n// Expressions inside ${}\nconst msg = `In 10 years: ${age + 10}`;\n\n// Multi-line\nconst html = `\n  <div>\n    <h1>${name}</h1>\n    <p>Age: ${age}</p>\n  </div>\n`;",
+    "tags": [
+      "strings",
+      "template-literals",
+      "interpolation"
+    ],
+    "quiz": {
+      "question": "Which character wraps template literals?",
+      "options": [
+        "Single quotes '",
+        "Double quotes \"",
+        "Backticks `",
+        "Parentheses ()"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-var-06",
+    "language": "javascript",
+    "category": "Variables & Types",
+    "topic": "Nullish Coalescing & Optional Chaining",
+    "difficulty": "intermediate",
+    "front": "What do ?? and ?. do?",
+    "explanation": "The nullish coalescing operator ?? returns the right operand when the left is null or undefined (not just falsy like ||). Optional chaining ?. short-circuits to undefined if a reference is null/undefined, preventing errors.",
+    "code": "// ?? vs ||\nconst count = 0;\ncount || 10   // 10 (0 is falsy)\ncount ?? 10   // 0  (?? only checks null/undefined)\n\n'' || 'default'   // 'default'\n'' ?? 'default'   // ''\n\n// Optional chaining\nconst user = { address: { city: 'Austin' } };\nuser?.address?.city     // 'Austin'\nuser?.profile?.avatar   // undefined (no error)\n\n// Combine them\nconst city = user?.address?.city ?? 'Unknown';",
+    "tags": [
+      "nullish-coalescing",
+      "optional-chaining",
+      "operators"
+    ],
+    "quiz": {
+      "question": "What does 0 ?? 42 return?",
+      "options": [
+        "42",
+        "0",
+        "null",
+        "undefined"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-var-07",
+    "language": "javascript",
+    "category": "Variables & Types",
+    "topic": "Symbols",
+    "difficulty": "advanced",
+    "front": "What are Symbols and when would you use them?",
+    "explanation": "Symbols are unique, immutable primitives used as object property keys that won't collide with any other key. They're used for private-like properties, well-known built-in behaviors (Symbol.iterator), and avoiding naming conflicts.",
+    "code": "const id1 = Symbol('id');\nconst id2 = Symbol('id');\nid1 === id2  // false — every Symbol is unique\n\nconst user = { name: 'Ada', [id1]: 42 };\nuser[id1]            // 42\nObject.keys(user)    // ['name'] — symbol hidden\n\n// Well-known symbols\nclass Range {\n  constructor(start, end) {\n    this.start = start;\n    this.end = end;\n  }\n  [Symbol.iterator]() {\n    let current = this.start;\n    const end = this.end;\n    return {\n      next() {\n        return current <= end\n          ? { value: current++, done: false }\n          : { done: true };\n      }\n    };\n  }\n}\n[...new Range(1, 5)] // [1, 2, 3, 4, 5]",
+    "tags": [
+      "symbols",
+      "primitives",
+      "iterators"
+    ],
+    "quiz": {
+      "question": "Are two Symbols with the same description equal?",
+      "options": [
+        "Yes, always",
+        "No, every Symbol is unique",
+        "Only with Symbol.for()",
+        "Only in strict mode"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-func-01",
+    "language": "javascript",
+    "category": "Functions",
+    "topic": "Arrow Functions",
+    "difficulty": "beginner",
+    "front": "How do arrow functions differ from regular functions?",
+    "explanation": "Arrow functions have a shorter syntax, don't have their own 'this' binding (they inherit from the enclosing scope), can't be used as constructors, and don't have an 'arguments' object.",
+    "code": "// Regular function\nfunction add(a, b) { return a + b; }\n\n// Arrow function equivalents\nconst add = (a, b) => a + b;\nconst greet = name => `Hello, ${name}`;\nconst getObj = () => ({ key: 'value' });\n\n// 'this' behavior\nconst obj = {\n  name: 'Recall',\n  regular() { return this.name; },     // 'Recall'\n  arrow: () => this.name,               // undefined\n};",
+    "tags": [
+      "functions",
+      "arrow-functions",
+      "this"
+    ],
+    "quiz": {
+      "question": "Arrow functions have their own 'this' binding.",
+      "options": [
+        "True",
+        "False — they inherit from enclosing scope",
+        "Only in strict mode",
+        "Only inside classes"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-func-02",
+    "language": "javascript",
+    "category": "Functions",
+    "topic": "Closures",
+    "difficulty": "intermediate",
+    "front": "What is a closure?",
+    "explanation": "A closure is a function that retains access to its lexical scope even when called outside that scope. This is the foundation for data privacy, factory functions, and many design patterns.",
+    "code": "function createCounter(start = 0) {\n  let count = start;\n  return {\n    increment() { return ++count; },\n    decrement() { return --count; },\n    getCount() { return count; },\n  };\n}\n\nconst counter = createCounter(10);\ncounter.increment(); // 11\ncounter.increment(); // 12\ncounter.getCount();  // 12\n// 'count' is private — no direct access",
+    "tags": [
+      "closures",
+      "scope",
+      "functions",
+      "encapsulation"
+    ],
+    "quiz": {
+      "question": "What makes a closure special?",
+      "options": [
+        "It runs immediately when declared",
+        "It retains access to its enclosing scope's variables",
+        "It can only return primitive values",
+        "It must be an arrow function"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-func-03",
+    "language": "javascript",
+    "category": "Functions",
+    "topic": "Higher-Order Functions",
+    "difficulty": "intermediate",
+    "front": "What is a higher-order function?",
+    "explanation": "A higher-order function either takes a function as an argument, returns a function, or both. Array methods like map, filter, and reduce are classic examples.",
+    "code": "// Takes a function as argument\nconst doubled = [1, 2, 3].map(n => n * 2); // [2, 4, 6]\n\n// Returns a function\nfunction multiply(factor) {\n  return (number) => number * factor;\n}\nconst triple = multiply(3);\ntriple(5);  // 15\n\n// Composition\nconst pipe = (...fns) => (x) =>\n  fns.reduce((acc, fn) => fn(acc), x);\n\nconst transform = pipe(x => x * 2, x => x + 1, String);\ntransform(5); // '11'",
+    "tags": [
+      "functions",
+      "higher-order",
+      "composition"
+    ],
+    "quiz": {
+      "question": "Which is a higher-order function?",
+      "options": [
+        "parseInt()",
+        "console.log()",
+        "Array.prototype.map()",
+        "Math.max()"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-func-04",
+    "language": "javascript",
+    "category": "Functions",
+    "topic": "Default & Rest Parameters",
+    "difficulty": "beginner",
+    "front": "How do default and rest parameters work?",
+    "explanation": "Default parameters set fallback values. Rest parameters (...args) collect remaining arguments into a real array. Rest must be the last parameter.",
+    "code": "// Default parameters\nfunction greet(name = 'World', punct = '!') {\n  return `Hello, ${name}${punct}`;\n}\ngreet();           // 'Hello, World!'\ngreet('Ada', '.'); // 'Hello, Ada.'\n\n// Rest parameters\nfunction sum(...numbers) {\n  return numbers.reduce((a, b) => a + b, 0);\n}\nsum(1, 2, 3, 4); // 10\n\n// Combined\nfunction tag(name, ...classes) {\n  return `<${name} class=\"${classes.join(' ')}\">`;\n}\ntag('div', 'card', 'active');",
+    "tags": [
+      "functions",
+      "default-params",
+      "rest-params"
+    ],
+    "quiz": {
+      "question": "Rest parameters create what type?",
+      "options": [
+        "An arguments object",
+        "A real Array",
+        "A Set",
+        "A NodeList"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-func-05",
+    "language": "javascript",
+    "category": "Functions",
+    "topic": "IIFE",
+    "difficulty": "intermediate",
+    "front": "What is an IIFE and when is it useful?",
+    "explanation": "An IIFE is a function that executes immediately after being defined. It creates a private scope, preventing variable leakage. Still useful for one-time initialization and async wrappers.",
+    "code": "// Classic IIFE\n(function() {\n  const secret = 'hidden';\n  console.log('Runs immediately');\n})();\n\n// Async IIFE\n(async () => {\n  const data = await fetch('/api/config');\n  const config = await data.json();\n})();\n\n// Return a value\nconst api = (() => {\n  let count = 0;\n  return {\n    increment: () => ++count,\n    getCount: () => count,\n  };\n})();",
+    "tags": [
+      "iife",
+      "functions",
+      "scope",
+      "patterns"
+    ],
+    "quiz": {
+      "question": "An IIFE runs...",
+      "options": [
+        "When called later",
+        "Immediately after definition",
+        "Only in strict mode",
+        "Only in the browser"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-func-06",
+    "language": "javascript",
+    "category": "Functions",
+    "topic": "Currying",
+    "difficulty": "advanced",
+    "front": "What is currying?",
+    "explanation": "Currying transforms a function with multiple arguments into a sequence of functions that each take a single argument. This enables partial application — pre-filling some arguments to create specialized functions.",
+    "code": "// Curried version\nconst add = a => b => a + b;\nadd(2)(3); // 5\n\n// Partial application\nconst add10 = add(10);\nadd10(5);  // 15\nadd10(20); // 30\n\n// Practical example\nconst log = (level) => (module) => (msg) =>\n  console.log(`[${level}] ${module}: ${msg}`);\n\nconst apiError = log('ERROR')('API');\napiError('Connection timeout');\napiError('404 Not Found');",
+    "tags": [
+      "currying",
+      "functional",
+      "partial-application"
+    ],
+    "quiz": {
+      "question": "Currying transforms a function into...",
+      "options": [
+        "A recursive function",
+        "A sequence of single-argument functions",
+        "An async function",
+        "A generator"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-arr-01",
+    "language": "javascript",
+    "category": "Arrays",
+    "topic": "Destructuring",
+    "difficulty": "beginner",
+    "front": "How does array and object destructuring work?",
+    "explanation": "Destructuring lets you extract values from arrays or properties from objects into distinct variables. You can set defaults, rename variables, use rest patterns, and nest destructuring.",
+    "code": "// Array destructuring\nconst [first, second, ...rest] = [1, 2, 3, 4];\n\n// Object destructuring\nconst { name, age, city = 'Unknown' } = {\n  name: 'Ada', age: 36,\n};\n\n// Renaming\nconst { name: userName } = { name: 'Ada' };\n\n// Nested\nconst { address: { city: userCity } } = {\n  address: { city: 'Austin' }\n};\n\n// In function parameters\nfunction greet({ name, greeting = 'Hello' }) {\n  return `${greeting}, ${name}!`;\n}",
+    "tags": [
+      "destructuring",
+      "arrays",
+      "objects",
+      "syntax"
+    ],
+    "quiz": {
+      "question": "What does `const { x: y } = { x: 5 }` assign?",
+      "options": [
+        "x = 5",
+        "y = 5",
+        "x = 5 and y = 5",
+        "SyntaxError"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-arr-02",
+    "language": "javascript",
+    "category": "Arrays",
+    "topic": "map, filter, reduce",
+    "difficulty": "intermediate",
+    "front": "How do map, filter, and reduce work together?",
+    "explanation": "map transforms each element, filter selects by condition, reduce accumulates a single result. They chain for expressive data pipelines without mutating the original array.",
+    "code": "const products = [\n  { name: 'Shirt', price: 25, inStock: true },\n  { name: 'Pants', price: 45, inStock: false },\n  { name: 'Hat', price: 15, inStock: true },\n  { name: 'Shoes', price: 80, inStock: true },\n];\n\nconst total = products\n  .filter(p => p.inStock)\n  .map(p => p.price * 0.9)\n  .reduce((sum, price) => sum + price, 0);\n// total = 108",
+    "tags": [
+      "arrays",
+      "map",
+      "filter",
+      "reduce",
+      "functional"
+    ],
+    "quiz": {
+      "question": "What does reduce return?",
+      "options": [
+        "A new array",
+        "A boolean",
+        "A single accumulated value",
+        "A filtered array"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-arr-03",
+    "language": "javascript",
+    "category": "Arrays",
+    "topic": "Spread & Rest",
+    "difficulty": "beginner",
+    "front": "What's the difference between spread and rest?",
+    "explanation": "Spread (...) expands an iterable into individual elements. Rest (...) collects multiple elements into a single array. Same syntax, opposite behaviors.",
+    "code": "// Spread: expands\nconst a = [1, 2, 3];\nconst b = [...a, 4, 5]; // [1, 2, 3, 4, 5]\n\nconst obj1 = { x: 1, y: 2 };\nconst obj2 = { ...obj1, z: 3 };\n\n// Rest: collects\nfunction sum(...numbers) {\n  return numbers.reduce((a, b) => a + b, 0);\n}\nsum(1, 2, 3, 4); // 10\n\n// Rest in destructuring\nconst [head, ...tail] = [1, 2, 3, 4];\n// head = 1, tail = [2, 3, 4]",
+    "tags": [
+      "spread",
+      "rest",
+      "arrays",
+      "objects"
+    ],
+    "quiz": {
+      "question": "In `const [a, ...b] = [1, 2, 3]`, what is b?",
+      "options": [
+        "2",
+        "[2, 3]",
+        "[1, 2, 3]",
+        "undefined"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-arr-04",
+    "language": "javascript",
+    "category": "Arrays",
+    "topic": "find, some, every, includes",
+    "difficulty": "beginner",
+    "front": "What do find, some, every, and includes do?",
+    "explanation": "find returns the first matching element (or undefined). some returns true if ANY passes. every returns true if ALL pass. includes checks if a value exists.",
+    "code": "const users = [\n  { name: 'Ada', age: 36, admin: true },\n  { name: 'Bob', age: 25, admin: false },\n  { name: 'Cat', age: 42, admin: false },\n];\n\nusers.find(u => u.admin);     // { name: 'Ada', ... }\nusers.some(u => u.admin);     // true\nusers.every(u => u.age > 20); // true\n[1, 2, 3].includes(2);       // true",
+    "tags": [
+      "arrays",
+      "find",
+      "some",
+      "every",
+      "includes"
+    ],
+    "quiz": {
+      "question": "What does find() return when nothing matches?",
+      "options": [
+        "null",
+        "false",
+        "undefined",
+        "An empty array"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-arr-05",
+    "language": "javascript",
+    "category": "Arrays",
+    "topic": "flat, flatMap, Array.from",
+    "difficulty": "intermediate",
+    "front": "How do flat, flatMap, and Array.from work?",
+    "explanation": "flat(depth) flattens nested arrays. flatMap maps then flattens by 1 level. Array.from creates arrays from iterables or array-like objects.",
+    "code": "// flat\n[1, [2, [3, [4]]]].flat();         // [1, 2, [3, [4]]]\n[1, [2, [3, [4]]]].flat(Infinity); // [1, 2, 3, 4]\n\n// flatMap — map + flat(1)\nconst sentences = ['Hello world', 'Goodbye moon'];\nsentences.flatMap(s => s.split(' '));\n// ['Hello', 'world', 'Goodbye', 'moon']\n\n// Array.from\nArray.from('hello');        // ['h','e','l','l','o']\nArray.from({ length: 3 }, (_, i) => i * 2); // [0, 2, 4]",
+    "tags": [
+      "arrays",
+      "flat",
+      "flatMap",
+      "Array.from"
+    ],
+    "quiz": {
+      "question": "flatMap is equivalent to...",
+      "options": [
+        "map then filter",
+        "map then flat(1)",
+        "filter then map",
+        "flat then map"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-arr-06",
+    "language": "javascript",
+    "category": "Arrays",
+    "topic": "sort and Comparison",
+    "difficulty": "intermediate",
+    "front": "How does Array.sort() really work?",
+    "explanation": "sort() mutates the original array and defaults to string comparison. Always provide a comparison function for numbers. Return negative for a<b, positive for a>b, zero for equal. ES2023 added toSorted() for non-mutating sort.",
+    "code": "// Default sort is string-based\n[10, 2, 1, 20].sort();  // [1, 10, 2, 20] — wrong!\n\n// Numeric sort\n[10, 2, 1, 20].sort((a, b) => a - b); // [1, 2, 10, 20]\n\n// Sort objects\nconst users = [\n  { name: 'Cat', age: 42 },\n  { name: 'Ada', age: 36 },\n];\nusers.sort((a, b) => a.name.localeCompare(b.name));\n\n// Non-mutating (ES2023)\nconst sorted = users.toSorted((a, b) => a.age - b.age);",
+    "tags": [
+      "arrays",
+      "sort",
+      "comparison",
+      "mutation"
+    ],
+    "quiz": {
+      "question": "Does Array.sort() mutate the original array?",
+      "options": [
+        "Yes",
+        "No",
+        "Only with a comparator",
+        "Only for numbers"
+      ],
+      "answer": 0
+    }
+  },
+  {
+    "id": "js-obj-01",
+    "language": "javascript",
+    "category": "Objects & Classes",
+    "topic": "Prototypal Inheritance",
+    "difficulty": "advanced",
+    "front": "How does prototypal inheritance work?",
+    "explanation": "Every object has a [[Prototype]] link. When a property isn't found, the engine walks up the prototype chain until it finds it or reaches null. Class syntax is sugar over this.",
+    "code": "const animal = {\n  speak() {\n    return `${this.name} says ${this.sound}`;\n  },\n};\n\nconst dog = Object.create(animal);\ndog.name = 'Rex';\ndog.sound = 'woof';\ndog.speak(); // 'Rex says woof'\n\nObject.getPrototypeOf(dog) === animal; // true\ndog.hasOwnProperty('speak'); // false\ndog.hasOwnProperty('name');  // true",
+    "tags": [
+      "prototype",
+      "inheritance",
+      "objects"
+    ],
+    "quiz": {
+      "question": "When a property isn't found, JavaScript...",
+      "options": [
+        "Throws a ReferenceError",
+        "Returns null",
+        "Walks up the prototype chain",
+        "Creates the property"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-obj-02",
+    "language": "javascript",
+    "category": "Objects & Classes",
+    "topic": "this Keyword",
+    "difficulty": "intermediate",
+    "front": "How is 'this' determined in JavaScript?",
+    "explanation": "'this' depends on HOW a function is called. Four binding rules in precedence: new binding, explicit (call/apply/bind), implicit (dot notation), default (global/undefined).",
+    "code": "const obj = {\n  name: 'Recall',\n  greet() { return this.name; },\n};\nobj.greet();           // 'Recall' (implicit)\n\nconst other = { name: 'Other' };\nobj.greet.call(other); // 'Other' (explicit)\n\nconst fn = obj.greet;\nfn();                  // undefined (default)\n\nconst bound = obj.greet.bind(obj);\nbound();               // 'Recall' (explicit)\n\nfunction User(name) { this.name = name; }\nnew User('Ada');       // this = new object",
+    "tags": [
+      "this",
+      "binding",
+      "call",
+      "apply",
+      "bind"
+    ],
+    "quiz": {
+      "question": "Assigning a method to a variable and calling it makes 'this'...",
+      "options": [
+        "The original object",
+        "Global / undefined",
+        "The variable",
+        "null"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-obj-03",
+    "language": "javascript",
+    "category": "Objects & Classes",
+    "topic": "Classes",
+    "difficulty": "intermediate",
+    "front": "How do ES6 classes work?",
+    "explanation": "Classes are syntactic sugar over prototypal inheritance with cleaner syntax for constructors, methods, inheritance (extends), super calls, static methods, getters/setters, and private fields (#).",
+    "code": "class Animal {\n  #sound;  // private field\n\n  constructor(name, sound) {\n    this.name = name;\n    this.#sound = sound;\n  }\n\n  speak() {\n    return `${this.name} says ${this.#sound}`;\n  }\n\n  static create(name, sound) {\n    return new Animal(name, sound);\n  }\n}\n\nclass Dog extends Animal {\n  constructor(name) {\n    super(name, 'woof');\n  }\n  get info() { return `Dog: ${this.name}`; }\n}\n\nconst rex = new Dog('Rex');\nrex.speak(); // 'Rex says woof'\nrex.info;    // 'Dog: Rex'",
+    "tags": [
+      "classes",
+      "inheritance",
+      "oop",
+      "private-fields"
+    ],
+    "quiz": {
+      "question": "ES6 classes are syntactic sugar over...",
+      "options": [
+        "Classical inheritance",
+        "Prototypal inheritance",
+        "Functional mixins",
+        "Module patterns"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-obj-04",
+    "language": "javascript",
+    "category": "Objects & Classes",
+    "topic": "Object Methods",
+    "difficulty": "intermediate",
+    "front": "What are the key static Object methods?",
+    "explanation": "Object.keys/values/entries for iteration, assign for merging, freeze/seal for immutability, create for prototype-based objects, fromEntries for converting key-value pairs back.",
+    "code": "const user = { name: 'Ada', age: 36, city: 'Austin' };\n\nObject.keys(user);    // ['name', 'age', 'city']\nObject.values(user);  // ['Ada', 36, 'Austin']\nObject.entries(user);  // [['name','Ada'], ...]\n\n// Merging (shallow)\nObject.assign({}, defaults, prefs);\n\n// Immutability\nconst config = Object.freeze({ debug: false });\nconfig.debug = true; // silently fails\n\n// Transform & rebuild\nconst upper = Object.fromEntries(\n  Object.entries(user).map(([k, v]) => [k, String(v).toUpperCase()])\n);",
+    "tags": [
+      "objects",
+      "Object.keys",
+      "Object.entries",
+      "freeze"
+    ],
+    "quiz": {
+      "question": "Object.freeze() prevents...",
+      "options": [
+        "Reading properties",
+        "Adding or modifying properties",
+        "Only adding new",
+        "Only deleting"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-obj-05",
+    "language": "javascript",
+    "category": "Objects & Classes",
+    "topic": "Getters & Setters",
+    "difficulty": "intermediate",
+    "front": "How do getters and setters work?",
+    "explanation": "Getters compute a value on read, setters validate or transform on write. They look like regular property access but execute a function behind the scenes.",
+    "code": "const user = {\n  firstName: 'Ada',\n  lastName: 'Lovelace',\n  get fullName() {\n    return `${this.firstName} ${this.lastName}`;\n  },\n  set fullName(value) {\n    const [first, last] = value.split(' ');\n    this.firstName = first;\n    this.lastName = last;\n  },\n};\n\nuser.fullName;               // 'Ada Lovelace'\nuser.fullName = 'Grace Hopper';\nuser.firstName;              // 'Grace'",
+    "tags": [
+      "getters",
+      "setters",
+      "computed-properties"
+    ],
+    "quiz": {
+      "question": "Getters are accessed like...",
+      "options": [
+        "Method calls: obj.name()",
+        "Regular properties: obj.name",
+        "Static methods: Obj.name()",
+        "Callbacks"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-async-01",
+    "language": "javascript",
+    "category": "Async",
+    "topic": "Promises",
+    "difficulty": "intermediate",
+    "front": "What is a Promise and its three states?",
+    "explanation": "A Promise represents a value that may not be available yet. Three states: pending (initial), fulfilled (resolved), rejected (failed). Chain with .then(), handle errors with .catch().",
+    "code": "const fetchUser = new Promise((resolve, reject) => {\n  setTimeout(() => {\n    const success = true;\n    success\n      ? resolve({ id: 1, name: 'Ada' })\n      : reject(new Error('Not found'));\n  }, 1000);\n});\n\nfetchUser\n  .then(user => console.log(user.name))\n  .catch(err => console.error(err.message))\n  .finally(() => console.log('Done'));",
+    "tags": [
+      "async",
+      "promises",
+      "then",
+      "catch"
+    ],
+    "quiz": {
+      "question": "The three states of a Promise are...",
+      "options": [
+        "open, closed, error",
+        "pending, fulfilled, rejected",
+        "waiting, resolved, failed",
+        "sync, async, complete"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-async-02",
+    "language": "javascript",
+    "category": "Async",
+    "topic": "async / await",
+    "difficulty": "intermediate",
+    "front": "How does async/await simplify Promise handling?",
+    "explanation": "async/await is syntactic sugar over Promises. An async function always returns a Promise. await pauses until the Promise resolves. Error handling uses try/catch.",
+    "code": "// Without async/await\nfunction getUser() {\n  return fetch('/api/user')\n    .then(res => res.json())\n    .then(user => fetch(`/api/posts/${user.id}`))\n    .then(res => res.json());\n}\n\n// With async/await\nasync function getUser() {\n  try {\n    const res = await fetch('/api/user');\n    const user = await res.json();\n    const postsRes = await fetch(`/api/posts/${user.id}`);\n    return await postsRes.json();\n  } catch (err) {\n    console.error('Failed:', err.message);\n  }\n}",
+    "tags": [
+      "async",
+      "await",
+      "promises",
+      "error-handling"
+    ],
+    "quiz": {
+      "question": "An async function always returns...",
+      "options": [
+        "undefined",
+        "A callback",
+        "A Promise",
+        "The awaited value directly"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-async-03",
+    "language": "javascript",
+    "category": "Async",
+    "topic": "Event Loop",
+    "difficulty": "advanced",
+    "front": "How does the JavaScript event loop work?",
+    "explanation": "JavaScript is single-threaded. The event loop processes: call stack first, then microtasks (Promise callbacks), then macrotasks (setTimeout). Microtasks always run before the next macrotask.",
+    "code": "console.log('1 - synchronous');\n\nsetTimeout(() => {\n  console.log('2 - macrotask');\n}, 0);\n\nPromise.resolve().then(() => {\n  console.log('3 - microtask');\n});\n\nconsole.log('4 - synchronous');\n\n// Output:\n// 1 - synchronous\n// 4 - synchronous\n// 3 - microtask\n// 2 - macrotask",
+    "tags": [
+      "event-loop",
+      "async",
+      "microtask",
+      "macrotask"
+    ],
+    "quiz": {
+      "question": "Which runs first in the event loop?",
+      "options": [
+        "Macrotasks (setTimeout)",
+        "Microtasks (Promise.then)",
+        "They run simultaneously",
+        "Whichever was registered first"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-async-04",
+    "language": "javascript",
+    "category": "Async",
+    "topic": "Promise Combinators",
+    "difficulty": "intermediate",
+    "front": "What are Promise.all, race, allSettled, any?",
+    "explanation": "Promise.all rejects if ANY rejects. allSettled waits for all regardless. race resolves/rejects with the FIRST settled. any resolves with the FIRST fulfilled.",
+    "code": "const p1 = fetch('/api/users');\nconst p2 = fetch('/api/posts');\nconst p3 = fetch('/api/comments');\n\n// all — fails fast\nconst [u, p, c] = await Promise.all([p1, p2, p3]);\n\n// allSettled — never rejects\nconst results = await Promise.allSettled([p1, p2, p3]);\n// [{ status: 'fulfilled', value }, { status: 'rejected', reason }]\n\n// race — first to settle wins\nconst fastest = await Promise.race([p1, p2]);\n\n// any — first to fulfill (ignores rejections)\nconst first = await Promise.any([p1, p2, p3]);",
+    "tags": [
+      "promises",
+      "Promise.all",
+      "Promise.race",
+      "async"
+    ],
+    "quiz": {
+      "question": "Promise.all rejects when...",
+      "options": [
+        "All reject",
+        "Any rejects",
+        "First rejects",
+        "Never"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-async-05",
+    "language": "javascript",
+    "category": "Async",
+    "topic": "Fetch API",
+    "difficulty": "intermediate",
+    "front": "How does the Fetch API work?",
+    "explanation": "fetch() returns a Promise resolving to a Response. Important: it only rejects on network errors, NOT HTTP errors (404, 500). Check response.ok. The body is a stream — use .json(), .text() to read.",
+    "code": "// Basic GET\nconst res = await fetch('/api/users');\nif (!res.ok) throw new Error(`HTTP ${res.status}`);\nconst users = await res.json();\n\n// POST with JSON\nawait fetch('/api/users', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ name: 'Ada' }),\n});\n\n// Error handling\nasync function fetchJSON(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();\n}",
+    "tags": [
+      "fetch",
+      "async",
+      "http",
+      "api"
+    ],
+    "quiz": {
+      "question": "Does fetch reject on a 404?",
+      "options": [
+        "Yes",
+        "No — only on network errors",
+        "Only in strict mode",
+        "Only with POST"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-scope-01",
+    "language": "javascript",
+    "category": "Scope & Hoisting",
+    "topic": "Lexical Scope",
+    "difficulty": "intermediate",
+    "front": "What is lexical scope?",
+    "explanation": "Lexical scope means a variable's scope is determined by where it's written in the code, not when/where it's called. Inner functions access outer variables. This enables closures.",
+    "code": "const global = 'I am global';\n\nfunction outer() {\n  const outerVar = 'I am outer';\n  function inner() {\n    console.log(global);   // ✓\n    console.log(outerVar); // ✓\n  }\n  inner();\n}\n\n// Scope is one-way glass:\n// inner can see out, outer cannot see in",
+    "tags": [
+      "scope",
+      "lexical",
+      "closures",
+      "variables"
+    ],
+    "quiz": {
+      "question": "Lexical scope is determined by...",
+      "options": [
+        "When the function is called",
+        "Where the function is written",
+        "The runtime environment",
+        "The browser engine"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-scope-02",
+    "language": "javascript",
+    "category": "Scope & Hoisting",
+    "topic": "Hoisting",
+    "difficulty": "intermediate",
+    "front": "How does hoisting work?",
+    "explanation": "Hoisting moves declarations to the top of their scope during compilation. Function declarations are fully hoisted. var is hoisted as undefined. let/const enter the 'temporal dead zone' until their declaration.",
+    "code": "// Function declarations — fully hoisted\nsayHello(); // works\nfunction sayHello() { return 'Hello!'; }\n\n// var — hoisted as undefined\nconsole.log(x); // undefined\nvar x = 5;\n\n// let/const — temporal dead zone\nconsole.log(y); // ReferenceError!\nlet y = 10;\n\n// Function expressions — NOT hoisted\ngreet(); // TypeError\nvar greet = function() { return 'Hi'; };",
+    "tags": [
+      "hoisting",
+      "scope",
+      "var",
+      "temporal-dead-zone"
+    ],
+    "quiz": {
+      "question": "Accessing a let variable before declaration causes...",
+      "options": [
+        "Returns undefined",
+        "Returns null",
+        "ReferenceError (temporal dead zone)",
+        "Returns hoisted value"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-scope-03",
+    "language": "javascript",
+    "category": "Scope & Hoisting",
+    "topic": "Block vs Function Scope",
+    "difficulty": "beginner",
+    "front": "What's the difference between block and function scope?",
+    "explanation": "Block scope (let, const) is confined to the nearest {} block. Function scope (var) extends to the entire function. This is why let/const are safer — they don't leak.",
+    "code": "function demo() {\n  for (var i = 0; i < 3; i++) {}\n  console.log(i); // 3 — leaked!\n\n  for (let j = 0; j < 3; j++) {}\n  console.log(j); // ReferenceError — contained!\n\n  // Classic var bug in loops\n  for (var k = 0; k < 3; k++) {\n    setTimeout(() => console.log(k), 100);\n  }\n  // Prints: 3, 3, 3\n\n  for (let k = 0; k < 3; k++) {\n    setTimeout(() => console.log(k), 100);\n  }\n  // Prints: 0, 1, 2\n}",
+    "tags": [
+      "scope",
+      "block-scope",
+      "function-scope",
+      "let",
+      "var"
+    ],
+    "quiz": {
+      "question": "var in a for loop is visible...",
+      "options": [
+        "Only inside the loop",
+        "In the entire function",
+        "Only in current iteration",
+        "Nowhere"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-mod-01",
+    "language": "javascript",
+    "category": "Modules",
+    "topic": "ES Modules",
+    "difficulty": "beginner",
+    "front": "How do ES modules (import/export) work?",
+    "explanation": "Named exports allow multiple exports. Default exports provide one main export. Modules are statically analyzed for tree-shaking and run in strict mode by default.",
+    "code": "// math.js — Named exports\nexport const PI = 3.14159;\nexport function add(a, b) { return a + b; }\n\n// logger.js — Default export\nexport default function log(msg) {\n  console.log(`[LOG] ${msg}`);\n}\n\n// app.js — Importing\nimport log from './logger.js';\nimport { PI, add } from './math.js';\nimport { add as sum } from './math.js';\nimport * as math from './math.js';",
+    "tags": [
+      "modules",
+      "import",
+      "export",
+      "es6"
+    ],
+    "quiz": {
+      "question": "How many default exports can a module have?",
+      "options": [
+        "Unlimited",
+        "Two",
+        "One",
+        "None"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-mod-02",
+    "language": "javascript",
+    "category": "Modules",
+    "topic": "Dynamic Imports",
+    "difficulty": "advanced",
+    "front": "How do dynamic imports work?",
+    "explanation": "Dynamic import() returns a Promise resolving to the module. Unlike static imports, they work anywhere (functions, conditionals). Enables code splitting and lazy loading.",
+    "code": "// Dynamic — loaded on demand\nasync function loadFeature() {\n  const module = await import('./feature.js');\n  module.default();\n  module.namedExport();\n}\n\n// Conditional loading\nif (user.isAdmin) {\n  const { AdminPanel } = await import('./admin.js');\n}\n\n// React lazy loading\nconst Dashboard = React.lazy(\n  () => import('./Dashboard.jsx')\n);",
+    "tags": [
+      "modules",
+      "dynamic-import",
+      "code-splitting",
+      "lazy-loading"
+    ],
+    "quiz": {
+      "question": "Dynamic import() returns...",
+      "options": [
+        "The module directly",
+        "A Promise",
+        "A callback",
+        "undefined"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-err-01",
+    "language": "javascript",
+    "category": "Error Handling",
+    "topic": "try / catch / finally",
+    "difficulty": "beginner",
+    "front": "How does error handling work with try/catch?",
+    "explanation": "try contains code that might throw. catch handles errors. finally always runs — useful for cleanup. You can create custom error classes by extending Error.",
+    "code": "function parseJSON(str) {\n  try {\n    return { success: true, data: JSON.parse(str) };\n  } catch (err) {\n    return { success: false, error: err.message };\n  } finally {\n    console.log('Parse attempt complete');\n  }\n}\n\n// Custom errors\nclass ValidationError extends Error {\n  constructor(field, message) {\n    super(message);\n    this.name = 'ValidationError';\n    this.field = field;\n  }\n}",
+    "tags": [
+      "errors",
+      "try-catch",
+      "finally",
+      "custom-errors"
+    ],
+    "quiz": {
+      "question": "When does finally execute?",
+      "options": [
+        "Only on success",
+        "Only on error",
+        "Always",
+        "Only without catch"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-err-02",
+    "language": "javascript",
+    "category": "Error Handling",
+    "topic": "Error Types",
+    "difficulty": "intermediate",
+    "front": "What are the built-in Error types?",
+    "explanation": "TypeError (wrong type), ReferenceError (undeclared variable), SyntaxError (invalid code), RangeError (out of range), URIError. Check types with instanceof.",
+    "code": "null.toString();        // TypeError\nconsole.log(notDefined); // ReferenceError\nnew Array(-1);           // RangeError\nJSON.parse('{bad}');     // SyntaxError\n\ntry {\n  riskyOperation();\n} catch (err) {\n  if (err instanceof TypeError) {\n    console.log('Type problem');\n  } else if (err instanceof ReferenceError) {\n    console.log('Missing variable');\n  } else {\n    throw err; // re-throw unknown\n  }\n}",
+    "tags": [
+      "errors",
+      "TypeError",
+      "ReferenceError",
+      "instanceof"
+    ],
+    "quiz": {
+      "question": "Accessing an undeclared variable throws...",
+      "options": [
+        "TypeError",
+        "ReferenceError",
+        "SyntaxError",
+        "RangeError"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-dom-01",
+    "language": "javascript",
+    "category": "DOM",
+    "topic": "Selecting & Manipulating Elements",
+    "difficulty": "beginner",
+    "front": "How do you select and modify DOM elements?",
+    "explanation": "querySelector/querySelectorAll use CSS selectors. Once selected, modify content, attributes, styles, and classes. querySelector returns first match, querySelectorAll returns a NodeList.",
+    "code": "const el = document.querySelector('.card');\nconst all = document.querySelectorAll('li');\n\nel.textContent = 'Plain text';\nel.innerHTML = '<strong>HTML</strong>';\n\nel.setAttribute('data-id', '42');\nel.classList.add('active');\nel.classList.toggle('hidden');\n\nel.style.color = '#6EE7B7';\n\nconst div = document.createElement('div');\ndiv.textContent = 'New element';\ndocument.body.appendChild(div);",
+    "tags": [
+      "dom",
+      "querySelector",
+      "manipulation"
+    ],
+    "quiz": {
+      "question": "querySelectorAll returns...",
+      "options": [
+        "An Array",
+        "A single Element",
+        "A NodeList",
+        "An HTMLCollection"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-dom-02",
+    "language": "javascript",
+    "category": "DOM",
+    "topic": "Event Handling & Delegation",
+    "difficulty": "intermediate",
+    "front": "How does event delegation work?",
+    "explanation": "Events bubble up from target to root. Delegation attaches one listener to a parent instead of many on children. More efficient and works with dynamic elements.",
+    "code": "// Event delegation\nconst list = document.querySelector('ul');\nlist.addEventListener('click', (e) => {\n  const item = e.target.closest('li');\n  if (!item) return;\n  console.log('Item:', item.textContent);\n});\n\n// Prevent default\nform.addEventListener('submit', (e) => {\n  e.preventDefault();\n});\n\n// Stop propagation\nel.addEventListener('click', (e) => {\n  e.stopPropagation();\n});",
+    "tags": [
+      "events",
+      "delegation",
+      "bubbling",
+      "dom"
+    ],
+    "quiz": {
+      "question": "Event delegation works because events...",
+      "options": [
+        "Only fire on target",
+        "Bubble up through DOM",
+        "Are captured on window only",
+        "Don't propagate"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-str-01",
+    "language": "javascript",
+    "category": "Strings",
+    "topic": "String Methods",
+    "difficulty": "beginner",
+    "front": "What are the most useful string methods?",
+    "explanation": "Strings are immutable. Key methods: includes/startsWith for searching, slice for extracting, trim for whitespace, split/join for array conversion, replace/replaceAll for substitution.",
+    "code": "const str = '  Hello, World!  ';\n\nstr.includes('World');      // true\nstr.startsWith('  He');     // true\nstr.slice(2, 7);            // 'Hello'\nstr.trim();                 // 'Hello, World!'\nstr.toUpperCase();          // '  HELLO, WORLD!  '\nstr.replace('World', 'JS'); // '  Hello, JS!  '\n'a-b-c'.replaceAll('-', '_'); // 'a_b_c'\n\n'a,b,c'.split(',');         // ['a','b','c']\n['a','b','c'].join('-');    // 'a-b-c'\n'42'.padStart(5, '0');      // '00042'",
+    "tags": [
+      "strings",
+      "methods",
+      "slice",
+      "trim",
+      "split"
+    ],
+    "quiz": {
+      "question": "Do string methods modify the original?",
+      "options": [
+        "Yes",
+        "No — strings are immutable",
+        "Only trim()",
+        "Only replace()"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-str-02",
+    "language": "javascript",
+    "category": "Strings",
+    "topic": "Regular Expressions",
+    "difficulty": "advanced",
+    "front": "How do regular expressions work in JS?",
+    "explanation": "Create with /pattern/flags or new RegExp(). test() for boolean, match() for results, replace() with patterns. Flags: g (global), i (case-insensitive). Named groups improve readability.",
+    "code": "/hello/i.test('Hello World'); // true\n'abc123'.match(/\\d+/);        // ['123']\n\n// Named capture groups\nconst datePat = /(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})/;\nconst { groups } = '2024-03-15'.match(datePat);\n// { year: '2024', month: '03', day: '15' }\n\n// Replace with pattern\n'hello world'.replace(/\\b\\w/g, c => c.toUpperCase());\n// 'Hello World'\n\n// matchAll\nfor (const m of 'cat 1, dog 2'.matchAll(/(\\w+)\\s(\\d)/g)) {\n  console.log(m[1], m[2]);\n}",
+    "tags": [
+      "regex",
+      "strings",
+      "patterns",
+      "matching"
+    ],
+    "quiz": {
+      "question": "The 'g' flag means...",
+      "options": [
+        "Greedy matching",
+        "Global — find all",
+        "Group captures",
+        "Generate string"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-map-01",
+    "language": "javascript",
+    "category": "Collections",
+    "topic": "Map and Set",
+    "difficulty": "intermediate",
+    "front": "When should you use Map and Set?",
+    "explanation": "Map allows any key type, has guaranteed order, .size, and better perf for frequent changes. Set stores unique values only. Both are iterable.",
+    "code": "// Map\nconst map = new Map();\nmap.set('name', 'Ada');\nmap.set(42, 'answer');\nmap.get('name');    // 'Ada'\nmap.has(42);        // true\nmap.size;           // 2\n\nfor (const [key, val] of map) { ... }\n\n// Set — unique values\nconst set = new Set([1, 2, 2, 3, 3]);\n// Set { 1, 2, 3 }\n\n// Deduplicate array\nconst unique = [...new Set([1, 1, 2, 2, 3])]; // [1, 2, 3]",
+    "tags": [
+      "map",
+      "set",
+      "collections",
+      "data-structures"
+    ],
+    "quiz": {
+      "question": "What types can be Map keys?",
+      "options": [
+        "Only strings",
+        "Strings and numbers",
+        "Any type",
+        "Only primitives"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-iter-01",
+    "language": "javascript",
+    "category": "Iterators & Generators",
+    "topic": "Iterators & for...of",
+    "difficulty": "intermediate",
+    "front": "How do iterators and for...of work?",
+    "explanation": "An iterator has a next() method returning { value, done }. for...of works with iterables (arrays, strings, Maps, Sets, generators). Objects are NOT iterable by default.",
+    "code": "for (const char of 'hello') {\n  console.log(char); // h, e, l, l, o\n}\n\n// Custom iterator\nconst range = {\n  from: 1, to: 5,\n  [Symbol.iterator]() {\n    let current = this.from;\n    const last = this.to;\n    return {\n      next() {\n        return current <= last\n          ? { value: current++, done: false }\n          : { done: true };\n      }\n    };\n  }\n};\n\n[...range]; // [1, 2, 3, 4, 5]",
+    "tags": [
+      "iterators",
+      "for-of",
+      "Symbol.iterator"
+    ],
+    "quiz": {
+      "question": "for...of works with...",
+      "options": [
+        "Only arrays",
+        "Any object",
+        "Any iterable",
+        "Only arrays and strings"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-iter-02",
+    "language": "javascript",
+    "category": "Iterators & Generators",
+    "topic": "Generators",
+    "difficulty": "advanced",
+    "front": "What are generator functions?",
+    "explanation": "Generators pause and resume execution using yield. They return an iterator. Useful for lazy evaluation, infinite sequences, and custom iterables.",
+    "code": "function* count() {\n  yield 1;\n  yield 2;\n  yield 3;\n}\nconst gen = count();\ngen.next(); // { value: 1, done: false }\ngen.next(); // { value: 2, done: false }\n\n// Infinite sequence\nfunction* fibonacci() {\n  let [a, b] = [0, 1];\n  while (true) {\n    yield a;\n    [a, b] = [b, a + b];\n  }\n}\n\nfunction take(gen, n) {\n  const result = [];\n  for (const v of gen) {\n    result.push(v);\n    if (result.length >= n) break;\n  }\n  return result;\n}\ntake(fibonacci(), 8); // [0,1,1,2,3,5,8,13]",
+    "tags": [
+      "generators",
+      "yield",
+      "iterators",
+      "lazy"
+    ],
+    "quiz": {
+      "question": "Generator functions use...",
+      "options": [
+        "function*",
+        "async function",
+        "generator function",
+        "yield function"
+      ],
+      "answer": 0
+    }
+  },
+  {
+    "id": "js-proxy-01",
+    "language": "javascript",
+    "category": "Metaprogramming",
+    "topic": "Proxy and Reflect",
+    "difficulty": "advanced",
+    "front": "What are Proxy and Reflect?",
+    "explanation": "Proxy wraps an object and intercepts operations (get, set, has, delete) through handler traps. Reflect provides default implementations. Enables validation, reactive systems, and logging.",
+    "code": "const user = new Proxy({}, {\n  set(target, prop, value) {\n    if (prop === 'age' && typeof value !== 'number') {\n      throw new TypeError('Age must be a number');\n    }\n    return Reflect.set(target, prop, value);\n  },\n  get(target, prop) {\n    if (!(prop in target)) {\n      throw new ReferenceError(`${prop} not found`);\n    }\n    return Reflect.get(target, prop);\n  }\n});\n\nuser.age = 25;    // ✓\nuser.age = 'old'; // TypeError",
+    "tags": [
+      "proxy",
+      "reflect",
+      "metaprogramming",
+      "traps"
+    ],
+    "quiz": {
+      "question": "Proxy intercepts...",
+      "options": [
+        "Only get",
+        "Only set",
+        "Fundamental object operations",
+        "Only function calls"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-pattern-01",
+    "language": "javascript",
+    "category": "Patterns",
+    "topic": "Debounce & Throttle",
+    "difficulty": "intermediate",
+    "front": "Debounce vs Throttle?",
+    "explanation": "Debounce delays execution until activity stops — great for search inputs. Throttle limits to at most once per interval — great for scroll handlers.",
+    "code": "// Debounce\nfunction debounce(fn, delay) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), delay);\n  };\n}\n\nconst search = debounce(query => {\n  fetch(`/api/search?q=${query}`);\n}, 300);\n\n// Throttle\nfunction throttle(fn, interval) {\n  let lastTime = 0;\n  return (...args) => {\n    const now = Date.now();\n    if (now - lastTime >= interval) {\n      lastTime = now;\n      fn(...args);\n    }\n  };\n}",
+    "tags": [
+      "debounce",
+      "throttle",
+      "performance",
+      "patterns"
+    ],
+    "quiz": {
+      "question": "Debounce fires...",
+      "options": [
+        "On every event",
+        "At most once per interval",
+        "After activity stops",
+        "Only on first event"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-pattern-02",
+    "language": "javascript",
+    "category": "Patterns",
+    "topic": "Module Pattern",
+    "difficulty": "intermediate",
+    "front": "What is the module pattern?",
+    "explanation": "Uses closures to create private state with a public API. Returns an object exposing only public methods while keeping internal state truly private.",
+    "code": "const Cart = (() => {\n  let items = [];\n\n  function calcTotal() {\n    return items.reduce((sum, i) => sum + i.price * i.qty, 0);\n  }\n\n  return {\n    add(name, price, qty = 1) {\n      items.push({ name, price, qty });\n    },\n    remove(name) {\n      items = items.filter(i => i.name !== name);\n    },\n    getTotal: calcTotal,\n    getItems: () => [...items],\n  };\n})();\n\nCart.add('Shirt', 25, 2);\nCart.getTotal(); // 50\n// Cart.items — undefined (private)",
+    "tags": [
+      "module-pattern",
+      "closures",
+      "encapsulation"
+    ],
+    "quiz": {
+      "question": "The module pattern achieves privacy through...",
+      "options": [
+        "Private keyword",
+        "Closures",
+        "Symbols",
+        "WeakMap"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-pattern-03",
+    "language": "javascript",
+    "category": "Patterns",
+    "topic": "Observer Pattern",
+    "difficulty": "advanced",
+    "front": "How does the observer (pub/sub) pattern work?",
+    "explanation": "Objects subscribe to events and get notified when they occur. Decouples producers from consumers. Foundation of DOM events, Node.js EventEmitter, and reactive frameworks.",
+    "code": "class EventEmitter {\n  #listeners = new Map();\n\n  on(event, cb) {\n    if (!this.#listeners.has(event))\n      this.#listeners.set(event, []);\n    this.#listeners.get(event).push(cb);\n    return () => this.off(event, cb);\n  }\n\n  off(event, cb) {\n    const cbs = this.#listeners.get(event);\n    if (cbs) this.#listeners.set(event, cbs.filter(c => c !== cb));\n  }\n\n  emit(event, ...args) {\n    (this.#listeners.get(event) || []).forEach(cb => cb(...args));\n  }\n}\n\nconst bus = new EventEmitter();\nconst unsub = bus.on('login', u => console.log(`${u} logged in`));\nbus.emit('login', 'Ada');\nunsub();",
+    "tags": [
+      "observer",
+      "pub-sub",
+      "events",
+      "patterns"
+    ],
+    "quiz": {
+      "question": "The observer pattern is also known as...",
+      "options": [
+        "Factory",
+        "Singleton",
+        "Publish/Subscribe",
+        "Strategy"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-es-01",
+    "language": "javascript",
+    "category": "Modern ES Features",
+    "topic": "structuredClone",
+    "difficulty": "intermediate",
+    "front": "How do you deep clone objects?",
+    "explanation": "structuredClone() is the built-in deep clone (2022). Unlike spread/Object.assign (shallow), it handles nested objects, Maps, Sets, Dates. Doesn't clone functions or DOM nodes.",
+    "code": "const original = {\n  name: 'Ada',\n  scores: [95, 87],\n  address: { city: 'Austin' },\n  joined: new Date('2024-01-15'),\n};\n\n// Shallow — nested objects shared\nconst shallow = { ...original };\nshallow.address.city = 'Dallas';\noriginal.address.city; // 'Dallas' — mutated!\n\n// Deep — fully independent\nconst deep = structuredClone(original);\ndeep.address.city = 'Houston';\noriginal.address.city; // 'Dallas' — safe",
+    "tags": [
+      "structuredClone",
+      "deep-clone",
+      "objects",
+      "es2022"
+    ],
+    "quiz": {
+      "question": "structuredClone creates a...",
+      "options": [
+        "Shallow copy",
+        "Deep copy",
+        "Reference copy",
+        "Frozen copy"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-es-02",
+    "language": "javascript",
+    "category": "Modern ES Features",
+    "topic": "at() and Object.groupBy()",
+    "difficulty": "beginner",
+    "front": "What do at() and Object.groupBy() do?",
+    "explanation": "at() enables negative indexing — arr.at(-1) gets the last element. Object.groupBy() groups array elements by a key function returning an object of arrays.",
+    "code": "const arr = ['a', 'b', 'c', 'd', 'e'];\narr.at(-1);  // 'e' (last)\narr.at(-2);  // 'd'\n'hello'.at(-1); // 'o'\n\nconst people = [\n  { name: 'Ada', dept: 'Eng' },\n  { name: 'Bob', dept: 'Design' },\n  { name: 'Cat', dept: 'Eng' },\n];\n\nObject.groupBy(people, p => p.dept);\n// { Eng: [{Ada}, {Cat}], Design: [{Bob}] }",
+    "tags": [
+      "at",
+      "groupBy",
+      "arrays",
+      "es2023"
+    ],
+    "quiz": {
+      "question": "arr.at(-1) returns...",
+      "options": [
+        "undefined",
+        "The first element",
+        "The last element",
+        "-1"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-es-03",
+    "language": "javascript",
+    "category": "Modern ES Features",
+    "topic": "Logical Assignment",
+    "difficulty": "intermediate",
+    "front": "What are ??=, ||=, and &&=?",
+    "explanation": "||= assigns if falsy. &&= assigns if truthy. ??= assigns if null/undefined. Great for setting defaults. ??= is usually what you want since it preserves 0 and ''.",
+    "code": "let name = '';\nname ||= 'Anonymous'; // 'Anonymous'\n\nlet count = 0;\ncount ||= 10; // 10 (careful — 0 is falsy!)\ncount ??= 10; // 0 (??= preserves 0)\n\nlet city = null;\ncity ??= 'Unknown'; // 'Unknown'\n\nlet user = { name: 'Ada', session: 'abc' };\nuser.session &&= encrypt(user.session);",
+    "tags": [
+      "logical-assignment",
+      "operators",
+      "nullish",
+      "es2021"
+    ],
+    "quiz": {
+      "question": "x ??= y assigns y when x is...",
+      "options": [
+        "Falsy",
+        "Truthy",
+        "Null or undefined",
+        "Any value"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-misc-01",
+    "language": "javascript",
+    "category": "Misc Essentials",
+    "topic": "JSON",
+    "difficulty": "beginner",
+    "front": "How do JSON.stringify and JSON.parse work?",
+    "explanation": "stringify converts to JSON string. parse converts back. Functions, undefined, and Symbols are silently dropped by stringify. Use replacer/reviver for custom handling.",
+    "code": "const data = { name: 'Ada', age: 36 };\n\nJSON.stringify(data);\n// '{\"name\":\"Ada\",\"age\":36}'\n\nJSON.stringify(data, null, 2); // pretty\n\nconst obj = JSON.parse('{\"name\":\"Ada\"}');\n\n// Filter with replacer\nJSON.stringify(data, ['name']); // '{\"name\":\"Ada\"}'\n\n// Gotchas — silently dropped\nJSON.stringify({\n  fn: () => {},     // dropped\n  undef: undefined, // dropped\n  sym: Symbol('x'), // dropped\n}); // '{}'",
+    "tags": [
+      "json",
+      "stringify",
+      "parse",
+      "serialization"
+    ],
+    "quiz": {
+      "question": "JSON.stringify drops...",
+      "options": [
+        "Strings",
+        "Numbers",
+        "Functions and undefined",
+        "Arrays"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-misc-02",
+    "language": "javascript",
+    "category": "Misc Essentials",
+    "topic": "Ternary & Short-Circuit",
+    "difficulty": "beginner",
+    "front": "How do ternary and short-circuit work?",
+    "explanation": "Ternary (a ? b : c) is inline if/else. && returns first falsy or last value. || returns first truthy or last value. Commonly used for conditional rendering.",
+    "code": "const status = age >= 18 ? 'adult' : 'minor';\n\n// Short-circuit &&\nisLoggedIn && showDashboard();\n{isAdmin && <AdminPanel />} // React\n\n// Short-circuit ||\nconst name = userInput || 'Anonymous';\n\n// Combining\nconst display = user?.name ?? 'Guest';\nconst greeting = isVIP\n  ? `Welcome back, ${display}!`\n  : `Hello, ${display}`;",
+    "tags": [
+      "ternary",
+      "short-circuit",
+      "conditionals"
+    ],
+    "quiz": {
+      "question": "false && 'hello' returns...",
+      "options": [
+        "'hello'",
+        "false",
+        "true",
+        "undefined"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "js-misc-03",
+    "language": "javascript",
+    "category": "Misc Essentials",
+    "topic": "Strict Mode",
+    "difficulty": "intermediate",
+    "front": "What does 'use strict' do?",
+    "explanation": "Strict mode catches common mistakes as errors: undeclared variables throw, duplicate params throw, this is undefined in plain calls. ES modules are always strict.",
+    "code": "'use strict';\n\nx = 10; // ReferenceError (creates global without strict)\n\nconst obj = Object.freeze({ a: 1 });\nobj.a = 2; // TypeError\n\nfunction add(a, a) {} // SyntaxError\n\nfunction getThis() { return this; }\ngetThis(); // undefined (not window)\n\n// ES modules always strict\nimport x from './mod.js';",
+    "tags": [
+      "strict-mode",
+      "errors",
+      "best-practices"
+    ],
+    "quiz": {
+      "question": "In strict mode, assigning to undeclared variable...",
+      "options": [
+        "Creates a global",
+        "Returns undefined",
+        "Throws ReferenceError",
+        "Silently ignored"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-misc-04",
+    "language": "javascript",
+    "category": "Misc Essentials",
+    "topic": "localStorage & sessionStorage",
+    "difficulty": "beginner",
+    "front": "How do localStorage and sessionStorage work?",
+    "explanation": "Both store key-value strings. localStorage persists until cleared. sessionStorage lasts for the tab session. ~5MB limit. Always stringify objects.",
+    "code": "localStorage.setItem('theme', 'dark');\nlocalStorage.getItem('theme'); // 'dark'\nlocalStorage.removeItem('theme');\n\n// Storing objects\nconst user = { name: 'Ada' };\nlocalStorage.setItem('user', JSON.stringify(user));\nconst saved = JSON.parse(localStorage.getItem('user'));\n\n// Safe getter\nfunction getStored(key, fallback = null) {\n  try {\n    const item = localStorage.getItem(key);\n    return item ? JSON.parse(item) : fallback;\n  } catch { return fallback; }\n}",
+    "tags": [
+      "localStorage",
+      "sessionStorage",
+      "browser",
+      "storage"
+    ],
+    "quiz": {
+      "question": "localStorage persists...",
+      "options": [
+        "Until tab closes",
+        "Until browser closes",
+        "Until manually cleared",
+        "For 24 hours"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "js-misc-05",
+    "language": "javascript",
+    "category": "Misc Essentials",
+    "topic": "WeakMap and WeakRef",
+    "difficulty": "advanced",
+    "front": "What are WeakMap and WeakRef?",
+    "explanation": "WeakMap holds weak references to object keys — if nothing else references the key, it can be garbage collected. Prevents memory leaks. WeakRef provides a weak reference to any object.",
+    "code": "const metadata = new WeakMap();\nlet user = { name: 'Ada' };\nmetadata.set(user, { lastLogin: Date.now() });\nuser = null; // eligible for GC\n\n// Private data pattern\nconst privates = new WeakMap();\nclass User {\n  constructor(name, ssn) {\n    this.name = name;\n    privates.set(this, { ssn });\n  }\n  getSSN() { return privates.get(this).ssn; }\n}\n\n// WeakRef\nlet target = { data: 'important' };\nconst ref = new WeakRef(target);\nref.deref(); // object or undefined if GC'd",
+    "tags": [
+      "WeakMap",
+      "WeakRef",
+      "garbage-collection",
+      "memory"
+    ],
+    "quiz": {
+      "question": "WeakMap keys must be...",
+      "options": [
+        "Strings only",
+        "Primitives only",
+        "Objects only",
+        "Any type"
+      ],
+      "answer": 2
+    }
+  }
+]

@@ -1,0 +1,236 @@
+[
+  {
+    "id": "go-var-01",
+    "language": "go",
+    "category": "Variables & Types",
+    "topic": "Variable Declaration",
+    "difficulty": "beginner",
+    "front": "How do you declare variables in Go?",
+    "explanation": "Go has multiple declaration styles: var for explicit types, := for short declaration with type inference (inside functions only). Go is statically typed and doesn't allow unused variables — this is a compile error.",
+    "code": "// Explicit declaration\nvar name string = \"Ada\"\nvar age int = 36\nvar active bool  // zero value: false\n\n// Type inference\nvar city = \"Austin\"  // inferred as string\n\n// Short declaration (functions only)\ncount := 42\nmessage := \"hello\"\n\n// Multiple\nvar (\n    x int = 1\n    y int = 2\n)\na, b := 10, 20\n\n// Constants\nconst Pi = 3.14159\nconst (\n    StatusOK    = 200\n    StatusNotFound = 404\n)",
+    "tags": [
+      "variables",
+      "declaration",
+      "types",
+      "short-declaration"
+    ],
+    "quiz": {
+      "question": ":= is called...",
+      "options": [
+        "Assignment operator",
+        "Short variable declaration",
+        "Type assertion",
+        "Pointer declaration"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-var-02",
+    "language": "go",
+    "category": "Variables & Types",
+    "topic": "Zero Values",
+    "difficulty": "beginner",
+    "front": "What are zero values in Go?",
+    "explanation": "Every type in Go has a zero value — the default when no value is assigned. This means variables are always initialized. int→0, float→0.0, bool→false, string→\"\", pointer→nil, slice→nil, map→nil.",
+    "code": "var i int       // 0\nvar f float64   // 0.0\nvar b bool      // false\nvar s string    // \"\" (empty string)\nvar p *int      // nil\nvar sl []int    // nil (but len = 0)\nvar m map[string]int  // nil\n\n// Zero values are usable\nfmt.Println(i + 1)  // 1\nfmt.Println(len(s)) // 0\nfmt.Println(len(sl)) // 0\n\n// But nil maps panic on write!\n// m[\"key\"] = 1  // panic!\nm = make(map[string]int)\nm[\"key\"] = 1  // ✓",
+    "tags": [
+      "zero-values",
+      "types",
+      "nil",
+      "initialization"
+    ],
+    "quiz": {
+      "question": "The zero value of a string is...",
+      "options": [
+        "nil",
+        "\"null\"",
+        "\"\" (empty string)",
+        "undefined"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "go-func-01",
+    "language": "go",
+    "category": "Functions",
+    "topic": "Functions & Multiple Returns",
+    "difficulty": "beginner",
+    "front": "How do Go functions work?",
+    "explanation": "Go functions can return multiple values — commonly used for (result, error) pairs. Named return values serve as documentation. Functions are first-class citizens and can be passed as values. Defer schedules cleanup.",
+    "code": "// Basic function\nfunc add(a, b int) int {\n    return a + b\n}\n\n// Multiple return values\nfunc divide(a, b float64) (float64, error) {\n    if b == 0 {\n        return 0, fmt.Errorf(\"division by zero\")\n    }\n    return a / b, nil\n}\n\nresult, err := divide(10, 3)\nif err != nil {\n    log.Fatal(err)\n}\n\n// Functions as values\napply := func(fn func(int) int, x int) int {\n    return fn(x)\n}\ndouble := func(n int) int { return n * 2 }\napply(double, 5) // 10\n\n// Defer — runs when function returns\nfunc readFile(path string) {\n    f, _ := os.Open(path)\n    defer f.Close()  // guaranteed cleanup\n    // ... use f\n}",
+    "tags": [
+      "functions",
+      "multiple-returns",
+      "defer",
+      "first-class"
+    ],
+    "quiz": {
+      "question": "Go functions commonly return...",
+      "options": [
+        "Only one value",
+        "(result, error) pairs",
+        "Promises",
+        "Callbacks"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-err-01",
+    "language": "go",
+    "category": "Error Handling",
+    "topic": "Error Handling",
+    "difficulty": "intermediate",
+    "front": "How does Go handle errors?",
+    "explanation": "Go uses explicit error returns instead of exceptions. errors are values — the error interface has one method: Error() string. Check errors immediately after each call. Use fmt.Errorf with %w for wrapping, and errors.Is/As for unwrapping.",
+    "code": "// Error interface\ntype error interface {\n    Error() string\n}\n\n// Check errors immediately\ndata, err := os.ReadFile(\"config.json\")\nif err != nil {\n    return fmt.Errorf(\"reading config: %w\", err)\n}\n\n// Custom errors\ntype NotFoundError struct {\n    ID   string\n    Type string\n}\n\nfunc (e *NotFoundError) Error() string {\n    return fmt.Sprintf(\"%s %s not found\", e.Type, e.ID)\n}\n\n// Wrapping and checking\nif errors.Is(err, os.ErrNotExist) {\n    // handle file not found\n}\n\nvar nfe *NotFoundError\nif errors.As(err, &nfe) {\n    fmt.Println(nfe.ID)  // access error fields\n}",
+    "tags": [
+      "errors",
+      "error-handling",
+      "wrapping",
+      "custom-errors"
+    ],
+    "quiz": {
+      "question": "Go handles errors with...",
+      "options": [
+        "try/catch",
+        "Exceptions",
+        "Explicit error returns",
+        "Panic/recover only"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "go-struct-01",
+    "language": "go",
+    "category": "Structs & Interfaces",
+    "topic": "Structs",
+    "difficulty": "beginner",
+    "front": "How do structs work in Go?",
+    "explanation": "Structs are Go's primary way to define custom types. They group fields together. Methods are defined on types, not inside them. Structs can be embedded for composition (Go's alternative to inheritance).",
+    "code": "type User struct {\n    Name  string\n    Email string\n    Age   int\n}\n\n// Create instances\nuser := User{Name: \"Ada\", Email: \"ada@test.com\", Age: 36}\nuser2 := User{\"Bob\", \"bob@test.com\", 25}  // positional\n\n// Methods\nfunc (u User) Greet() string {\n    return fmt.Sprintf(\"Hi, I'm %s\", u.Name)\n}\n\n// Pointer receiver (can modify)\nfunc (u *User) SetName(name string) {\n    u.Name = name\n}\n\nuser.Greet()       // \"Hi, I'm Ada\"\nuser.SetName(\"Ada Lovelace\")\n\n// Embedding (composition)\ntype Admin struct {\n    User        // embedded — Admin \"inherits\" User's fields/methods\n    Level int\n}\n\nadmin := Admin{User: user, Level: 1}\nadmin.Greet()  // works — promoted from User",
+    "tags": [
+      "structs",
+      "methods",
+      "embedding",
+      "composition"
+    ],
+    "quiz": {
+      "question": "Go achieves code reuse through...",
+      "options": [
+        "Class inheritance",
+        "Struct embedding (composition)",
+        "Mixins",
+        "Decorators"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-struct-02",
+    "language": "go",
+    "category": "Structs & Interfaces",
+    "topic": "Interfaces",
+    "difficulty": "intermediate",
+    "front": "How do Go interfaces work?",
+    "explanation": "Interfaces in Go are satisfied implicitly — any type that implements the methods automatically satisfies the interface. No 'implements' keyword needed. This makes interfaces flexible and decoupled. The empty interface (any) accepts all types.",
+    "code": "// Define interface\ntype Writer interface {\n    Write(data []byte) (int, error)\n}\n\n// Any type with Write method satisfies Writer\ntype FileWriter struct {\n    Path string\n}\n\nfunc (fw FileWriter) Write(data []byte) (int, error) {\n    return os.WriteFile(fw.Path, data, 0644)\n}\n\n// Use interface as parameter type\nfunc Save(w Writer, data []byte) error {\n    _, err := w.Write(data)\n    return err\n}\n\n// Empty interface — accepts anything\nfunc printAny(v any) {\n    fmt.Println(v)\n}\n\n// Type assertion\nvar w Writer = FileWriter{Path: \"out.txt\"}\nfw, ok := w.(FileWriter)  // type assertion with check\nif ok {\n    fmt.Println(fw.Path)\n}",
+    "tags": [
+      "interfaces",
+      "implicit",
+      "duck-typing",
+      "type-assertion"
+    ],
+    "quiz": {
+      "question": "Go interfaces are satisfied...",
+      "options": [
+        "With 'implements' keyword",
+        "Implicitly by implementing methods",
+        "By extending a base class",
+        "With generics only"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-conc-01",
+    "language": "go",
+    "category": "Concurrency",
+    "topic": "Goroutines",
+    "difficulty": "intermediate",
+    "front": "What are goroutines?",
+    "explanation": "Goroutines are lightweight threads managed by the Go runtime (not OS threads). Start with the 'go' keyword. They're cheap — you can run thousands. They share memory, so use channels or sync primitives for communication.",
+    "code": "// Start a goroutine\ngo func() {\n    fmt.Println(\"Hello from goroutine\")\n}()\n\n// Practical example\nfunc fetchAll(urls []string) []string {\n    results := make([]string, len(urls))\n    var wg sync.WaitGroup\n\n    for i, url := range urls {\n        wg.Add(1)\n        go func(i int, url string) {\n            defer wg.Done()\n            resp, err := http.Get(url)\n            if err != nil {\n                results[i] = \"error\"\n                return\n            }\n            defer resp.Body.Close()\n            results[i] = resp.Status\n        }(i, url)\n    }\n\n    wg.Wait()  // wait for all goroutines\n    return results\n}",
+    "tags": [
+      "goroutines",
+      "concurrency",
+      "go-keyword",
+      "lightweight"
+    ],
+    "quiz": {
+      "question": "Goroutines are...",
+      "options": [
+        "OS threads",
+        "Lightweight, Go-managed threads",
+        "Processes",
+        "Callbacks"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-conc-02",
+    "language": "go",
+    "category": "Concurrency",
+    "topic": "Channels",
+    "difficulty": "intermediate",
+    "front": "How do channels work in Go?",
+    "explanation": "Channels are typed conduits for sending and receiving values between goroutines. Unbuffered channels block until both sender and receiver are ready. Buffered channels have capacity. Select handles multiple channels. 'Don't communicate by sharing memory; share memory by communicating.'",
+    "code": "// Create channel\nch := make(chan string)      // unbuffered\nbuf := make(chan int, 10)    // buffered (capacity 10)\n\n// Send and receive\ngo func() {\n    ch <- \"hello\"  // send\n}()\nmsg := <-ch  // receive (blocks until value available)\n\n// Range over channel\ngo func() {\n    for i := 0; i < 5; i++ {\n        buf <- i\n    }\n    close(buf)  // signal no more values\n}()\n\nfor val := range buf {\n    fmt.Println(val)  // 0, 1, 2, 3, 4\n}\n\n// Select — handle multiple channels\nselect {\ncase msg := <-ch1:\n    fmt.Println(\"from ch1:\", msg)\ncase msg := <-ch2:\n    fmt.Println(\"from ch2:\", msg)\ncase <-time.After(1 * time.Second):\n    fmt.Println(\"timeout\")\n}",
+    "tags": [
+      "channels",
+      "concurrency",
+      "select",
+      "goroutines"
+    ],
+    "quiz": {
+      "question": "Unbuffered channels block until...",
+      "options": [
+        "The buffer is full",
+        "Both sender and receiver are ready",
+        "The goroutine exits",
+        "A timeout occurs"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-slice-01",
+    "language": "go",
+    "category": "Slices & Maps",
+    "topic": "Slices",
+    "difficulty": "beginner",
+    "front": "How do slices work in Go?",
+    "explanation": "Slices are dynamic-length views into arrays. They have length (current elements) and capacity (underlying array size). Use make() to create, append() to add elements. Slices are reference types — multiple slices can share the same underlying array.",
+    "code": "// Create slices\nnums := []int{1, 2, 3, 4, 5}\nzeros := make([]int, 5)       // [0, 0, 0, 0, 0]\nwithCap := make([]int, 0, 10) // len=0, cap=10\n\n// Append\nnums = append(nums, 6, 7)\nnums = append(nums, []int{8, 9}...)  // spread\n\n// Slicing (like Python)\nnums[1:3]   // [2, 3]\nnums[:3]    // [1, 2, 3]\nnums[3:]    // [4, 5, 6, 7, 8, 9]\n\n// Length and capacity\nlen(nums)   // 9\ncap(nums)   // depends on growth\n\n// Iterate\nfor i, v := range nums {\n    fmt.Printf(\"index %d: %d\\n\", i, v)\n}\n\n// Copy (independent)\ncopy := make([]int, len(nums))\ncopy(copy, nums)",
+    "tags": [
+      "slices",
+      "arrays",
+      "append",
+      "range"
+    ],
+    "quiz": {
+      "question": "Slices are...",
+      "options": [
+        "Fixed-length arrays",
+        "Dynamic views into arrays",
+        "Linked lists",
+        "Hash tables"
+      ],
+      "answer": 1
+    }
+  }
+]
