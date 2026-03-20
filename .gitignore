@@ -10,7 +10,6 @@ dist/
 .env.*.local
 
 # Editor
-.vscode/
 .idea/
 *.swp
 *.swo
