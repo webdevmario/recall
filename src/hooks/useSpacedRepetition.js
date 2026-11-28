@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useLocalStorage } from './useLocalStorage.js';
 
 /**
  * Simplified SM-2 spaced repetition algorithm.
@@ -13,16 +14,21 @@ import { useState, useCallback } from 'react';
  *   0 = Hard  → reset interval, decrease ease
  *   1 = Good  → standard interval growth
  *   2 = Easy  → accelerated interval growth
+ *
+ * Only cards that have been rated are stored (keyed by card id) and the map is
+ * persisted to localStorage, so progress survives reloads.
  */
 
-const INITIAL_STATE = {
+export const INITIAL_STATE = Object.freeze({
   ease: 2.5,
   interval: 0,
   nextReview: 0,
   reps: 0,
-};
+});
 
-function calculateNext(cardState, rating) {
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function calculateNext(cardState, rating, now = Date.now()) {
   const state = { ...cardState };
 
   if (rating === 0) {
@@ -54,71 +60,71 @@ function calculateNext(cardState, rating) {
     state.ease = Math.min(3.0, state.ease + 0.1);
   }
 
-  state.nextReview = Date.now() + state.interval * 24 * 60 * 60 * 1000;
+  state.nextReview = now + state.interval * DAY_MS;
   return state;
 }
 
-export function useSpacedRepetition(cards) {
-  const [cardStates, setCardStates] = useState(() => {
-    const initial = {};
-    cards.forEach((card) => {
-      initial[card.id] = { ...INITIAL_STATE };
-    });
-    return initial;
-  });
+export function useSpacedRepetition() {
+  const [cardStates, setCardStates] = useLocalStorage('progress', {});
 
-  const rateCard = useCallback((cardId, rating) => {
-    setCardStates((prev) => {
-      const current = prev[cardId] || { ...INITIAL_STATE };
-      const next = calculateNext(current, rating);
-      return { ...prev, [cardId]: next };
-    });
-  }, []);
+  const rateCard = useCallback(
+    (cardId, rating) => {
+      setCardStates((prev) => {
+        const current = prev[cardId] || INITIAL_STATE;
+        return { ...prev, [cardId]: calculateNext(current, rating) };
+      });
+    },
+    [setCardStates]
+  );
 
   const getCardState = useCallback(
-    (cardId) => cardStates[cardId] || { ...INITIAL_STATE },
+    (cardId) => cardStates[cardId] || INITIAL_STATE,
     [cardStates]
   );
 
   /**
-   * Get cards due for review, sorted by urgency.
-   * Cards that have never been reviewed come first.
+   * Cards due for review: never-seen cards keep their deck order and come
+   * after overdue cards, which are sorted most-overdue first.
    */
   const getDueCards = useCallback(
-    (allCards) => {
-      const now = Date.now();
-      return allCards
-        .filter((card) => {
-          const state = cardStates[card.id];
-          if (!state || state.nextReview === 0) return true; // Never reviewed
-          return state.nextReview <= now;
-        })
-        .sort((a, b) => {
-          const stateA = cardStates[a.id] || INITIAL_STATE;
-          const stateB = cardStates[b.id] || INITIAL_STATE;
-          return stateA.nextReview - stateB.nextReview;
-        });
+    (cards, now = Date.now()) => {
+      const overdue = [];
+      const fresh = [];
+      for (const card of cards) {
+        const state = cardStates[card.id];
+        if (!state) fresh.push(card);
+        else if (state.nextReview <= now) overdue.push(card);
+      }
+      overdue.sort((a, b) => cardStates[a.id].nextReview - cardStates[b.id].nextReview);
+      return [...overdue, ...fresh];
     },
     [cardStates]
   );
 
-  const getStats = useCallback(() => {
-    const states = Object.values(cardStates);
-    const reviewed = states.filter((s) => s.reps > 0).length;
-    const mastered = states.filter((s) => s.interval >= 7).length;
-    const struggling = states.filter(
-      (s) => s.reps > 0 && s.ease <= 1.5
-    ).length;
-    return { reviewed, mastered, struggling, total: states.length };
-  }, [cardStates]);
+  /** Stats for the given set of cards (e.g. the current language). */
+  const getStats = useCallback(
+    (cards, now = Date.now()) => {
+      let reviewed = 0;
+      let mastered = 0;
+      let struggling = 0;
+      let due = 0;
+      for (const card of cards) {
+        const s = cardStates[card.id];
+        if (!s) {
+          due += 1;
+          continue;
+        }
+        if (s.nextReview <= now) due += 1;
+        if (s.reps > 0 || s.interval > 0) reviewed += 1;
+        if (s.interval >= 7) mastered += 1;
+        if (s.ease <= 1.5) struggling += 1;
+      }
+      return { reviewed, mastered, struggling, due, total: cards.length };
+    },
+    [cardStates]
+  );
 
-  const resetAll = useCallback(() => {
-    const fresh = {};
-    cards.forEach((card) => {
-      fresh[card.id] = { ...INITIAL_STATE };
-    });
-    setCardStates(fresh);
-  }, [cards]);
+  const resetAll = useCallback(() => setCardStates({}), [setCardStates]);
 
-  return { rateCard, getCardState, getDueCards, getStats, resetAll };
+  return { cardStates, rateCard, getCardState, getDueCards, getStats, resetAll };
 }

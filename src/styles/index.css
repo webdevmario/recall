@@ -770,6 +770,10 @@ body::before {
   transition: all var(--duration-fast) var(--ease-out);
   font-size: 0.9rem;
   color: var(--text-secondary);
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-display);
+  line-height: 1.5;
 }
 
 .quiz-option:hover:not(.quiz-option-disabled) {
@@ -1433,9 +1437,82 @@ body::before {
    Responsive
    ============================================ */
 
+/* ============================================
+   Deck toggle (Due / All)
+   ============================================ */
+
+.card-progress-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.deck-toggle {
+  display: flex;
+  gap: 2px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 3px;
+}
+
+.deck-toggle-btn {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.deck-toggle-btn.active {
+  background: var(--bg-raised);
+  color: var(--text-primary);
+}
+
+.deck-toggle-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--accent-mint);
+}
+
+.card-nav-primary {
+  color: var(--text-primary);
+  border-color: rgba(110, 231, 183, 0.25);
+}
+
+.mobile-filter {
+  display: none;
+}
+
+.hint-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .hint-pointer { display: none; }
+  .hint-touch { display: inline; }
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+
 @media (max-width: 900px) {
   .app-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+
+  .app-header,
+  .main-content {
+    min-width: 0;
   }
 
   .sidebar {
@@ -1443,14 +1520,106 @@ body::before {
   }
 
   .main-content {
-    padding: var(--space-lg);
+    padding: var(--space-md);
+    height: auto;
+    overflow: visible;
   }
 
   .header {
-    padding: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .header-logo {
+    font-size: 1.1rem;
   }
 
   .header-stats {
     display: none;
+  }
+
+  .header-modes {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .header-modes::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mode-btn {
+    flex: 1 0 auto;
+    padding: 8px 6px;
+    font-size: 0.75rem;
+    min-width: 0;
+  }
+
+  .mobile-filter {
+    display: flex;
+    width: 100%;
+    max-width: 680px;
+    margin-bottom: var(--space-md);
+  }
+
+  .mobile-category-select {
+    width: 100%;
+    padding-top: 9px;
+    padding-bottom: 9px;
+    text-transform: none;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+  }
+
+  .card-progress-row {
+    margin-bottom: var(--space-md);
+  }
+
+  .card-flipper {
+    min-height: 420px;
+  }
+
+  .card-front {
+    padding: var(--space-lg);
+  }
+
+  .card-front-topic {
+    font-size: 1.5rem;
+  }
+
+  .card-back {
+    padding: var(--space-md);
+  }
+
+  .card-code-body pre {
+    font-size: 0.75rem;
+  }
+
+  .card-nav {
+    gap: var(--space-sm);
+  }
+
+  .card-nav-btn {
+    padding: 14px var(--space-sm);
+  }
+
+  .card-nav-btn:not(.card-nav-primary) {
+    flex: 0 0 56px;
+  }
+
+  .card-nav-btn .nav-label {
+    display: none;
+  }
+
+  .settings-action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bookmarks-header {
+    flex-wrap: wrap;
+    gap: var(--space-sm);
   }
 }

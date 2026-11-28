@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
-export default function Settings({ onClearProgress, onClearBookmarks, onClearNotes, stats }) {
+export default function Settings({ onClearProgress, onClearBookmarks, onClearNotes, totalCards, reviewedCards }) {
   const [confirmAction, setConfirmAction] = useState(null);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   function handleAction(action) {
     if (confirmAction === action) {
@@ -22,10 +24,12 @@ export default function Settings({ onClearProgress, onClearBookmarks, onClearNot
           onClearNotes();
           break;
       }
+      clearTimeout(timer.current);
       setConfirmAction(null);
     } else {
       setConfirmAction(action);
-      setTimeout(() => setConfirmAction(null), 4000);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setConfirmAction(null), 4000);
     }
   }
 
@@ -36,7 +40,8 @@ export default function Settings({ onClearProgress, onClearBookmarks, onClearNot
       <div className="settings-section">
         <div className="settings-section-title">Data Management</div>
         <p className="settings-description">
-          Clear specific data from your Recall instance. These actions cannot be undone.
+          Progress, bookmarks and notes are saved in this browser (localStorage), so each
+          device keeps its own copy. These actions cannot be undone.
         </p>
 
         <div className="settings-actions">
@@ -44,8 +49,8 @@ export default function Settings({ onClearProgress, onClearBookmarks, onClearNot
             <div className="settings-action-info">
               <div className="settings-action-name">Clear Spaced Repetition Progress</div>
               <div className="settings-action-desc">
-                Reset all card ratings, intervals, and review schedules. Cards will appear as unreviewed.
-                Currently tracking {stats.total} cards ({stats.reviewed} reviewed).
+                Reset all card ratings, intervals, and review schedules. Cards will appear as unreviewed.{' '}
+                {reviewedCards} of {totalCards} cards have review history.
               </div>
             </div>
             <button
@@ -112,7 +117,7 @@ export default function Settings({ onClearProgress, onClearBookmarks, onClearNot
         <div className="settings-info-grid">
           <div className="settings-info-item">
             <span className="settings-info-label">Version</span>
-            <span className="settings-info-value">1.0.0</span>
+            <span className="settings-info-value">1.1.0</span>
           </div>
           <div className="settings-info-item">
             <span className="settings-info-label">Languages</span>
@@ -120,7 +125,7 @@ export default function Settings({ onClearProgress, onClearBookmarks, onClearNot
           </div>
           <div className="settings-info-item">
             <span className="settings-info-label">Total Cards</span>
-            <span className="settings-info-value">{stats.total}</span>
+            <span className="settings-info-value">{totalCards}</span>
           </div>
         </div>
       </div>
