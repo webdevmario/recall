@@ -6,7 +6,7 @@
     "topic": "Variable Declaration",
     "difficulty": "beginner",
     "front": "How do you declare variables in Go?",
-    "explanation": "Go has multiple declaration styles: var for explicit types, := for short declaration with type inference (inside functions only). Go is statically typed and doesn't allow unused variables — this is a compile error.",
+    "explanation": "Go has multiple declaration styles: var for explicit types, := for short declaration with type inference (inside functions only). Go is statically typed and treats unused local variables and unused imports as compile errors (unused package-level vars are allowed).",
     "code": "// Explicit declaration\nvar name string = \"Ada\"\nvar age int = 36\nvar active bool  // zero value: false\n\n// Type inference\nvar city = \"Austin\"  // inferred as string\n\n// Short declaration (functions only)\ncount := 42\nmessage := \"hello\"\n\n// Multiple\nvar (\n    x int = 1\n    y int = 2\n)\na, b := 10, 20\n\n// Constants\nconst Pi = 3.14159\nconst (\n    StatusOK    = 200\n    StatusNotFound = 404\n)",
     "tags": [
       "variables",
@@ -58,8 +58,8 @@
     "topic": "Functions & Multiple Returns",
     "difficulty": "beginner",
     "front": "How do Go functions work?",
-    "explanation": "Go functions can return multiple values — commonly used for (result, error) pairs. Named return values serve as documentation. Functions are first-class citizens and can be passed as values. Defer schedules cleanup.",
-    "code": "// Basic function\nfunc add(a, b int) int {\n    return a + b\n}\n\n// Multiple return values\nfunc divide(a, b float64) (float64, error) {\n    if b == 0 {\n        return 0, fmt.Errorf(\"division by zero\")\n    }\n    return a / b, nil\n}\n\nresult, err := divide(10, 3)\nif err != nil {\n    log.Fatal(err)\n}\n\n// Functions as values\napply := func(fn func(int) int, x int) int {\n    return fn(x)\n}\ndouble := func(n int) int { return n * 2 }\napply(double, 5) // 10\n\n// Defer — runs when function returns\nfunc readFile(path string) {\n    f, _ := os.Open(path)\n    defer f.Close()  // guaranteed cleanup\n    // ... use f\n}",
+    "explanation": "Go functions can return multiple values — commonly used for (result, error) pairs. Named return values are pre-declared (zero-valued) variables: they document intent, allow a bare return, and can be modified by deferred functions. Functions are first-class citizens and can be passed as values. Defer schedules cleanup.",
+    "code": "// Basic function\nfunc add(a, b int) int {\n    return a + b\n}\n\n// Multiple return values\nfunc divide(a, b float64) (float64, error) {\n    if b == 0 {\n        return 0, fmt.Errorf(\"division by zero\")\n    }\n    return a / b, nil\n}\n\nresult, err := divide(10, 3)\nif err != nil {\n    log.Fatal(err)\n}\n\n// Functions as values\napply := func(fn func(int) int, x int) int {\n    return fn(x)\n}\ndouble := func(n int) int { return n * 2 }\napply(double, 5) // 10\n\n// Defer — runs when function returns\nfunc readFile(path string) error {\n    f, err := os.Open(path)\n    if err != nil {\n        return err\n    }\n    defer f.Close()  // guaranteed cleanup\n    // ... use f\n    return nil\n}",
     "tags": [
       "functions",
       "multiple-returns",
@@ -137,7 +137,7 @@
     "difficulty": "intermediate",
     "front": "How do Go interfaces work?",
     "explanation": "Interfaces in Go are satisfied implicitly — any type that implements the methods automatically satisfies the interface. No 'implements' keyword needed. This makes interfaces flexible and decoupled. The empty interface (any) accepts all types.",
-    "code": "// Define interface\ntype Writer interface {\n    Write(data []byte) (int, error)\n}\n\n// Any type with Write method satisfies Writer\ntype FileWriter struct {\n    Path string\n}\n\nfunc (fw FileWriter) Write(data []byte) (int, error) {\n    return os.WriteFile(fw.Path, data, 0644)\n}\n\n// Use interface as parameter type\nfunc Save(w Writer, data []byte) error {\n    _, err := w.Write(data)\n    return err\n}\n\n// Empty interface — accepts anything\nfunc printAny(v any) {\n    fmt.Println(v)\n}\n\n// Type assertion\nvar w Writer = FileWriter{Path: \"out.txt\"}\nfw, ok := w.(FileWriter)  // type assertion with check\nif ok {\n    fmt.Println(fw.Path)\n}",
+    "code": "// Define interface\ntype Writer interface {\n    Write(data []byte) (int, error)\n}\n\n// Any type with Write method satisfies Writer\ntype FileWriter struct {\n    Path string\n}\n\nfunc (fw FileWriter) Write(data []byte) (int, error) {\n    if err := os.WriteFile(fw.Path, data, 0644); err != nil {\n        return 0, err\n    }\n    return len(data), nil\n}\n\n// Use interface as parameter type\nfunc Save(w Writer, data []byte) error {\n    _, err := w.Write(data)\n    return err\n}\n\n// Empty interface — accepts anything\nfunc printAny(v any) {\n    fmt.Println(v)\n}\n\n// Type assertion\nvar w Writer = FileWriter{Path: \"out.txt\"}\nfw, ok := w.(FileWriter)  // type assertion with check\nif ok {\n    fmt.Println(fw.Path)\n}",
     "tags": [
       "interfaces",
       "implicit",
@@ -162,8 +162,8 @@
     "topic": "Goroutines",
     "difficulty": "intermediate",
     "front": "What are goroutines?",
-    "explanation": "Goroutines are lightweight threads managed by the Go runtime (not OS threads). Start with the 'go' keyword. They're cheap — you can run thousands. They share memory, so use channels or sync primitives for communication.",
-    "code": "// Start a goroutine\ngo func() {\n    fmt.Println(\"Hello from goroutine\")\n}()\n\n// Practical example\nfunc fetchAll(urls []string) []string {\n    results := make([]string, len(urls))\n    var wg sync.WaitGroup\n\n    for i, url := range urls {\n        wg.Add(1)\n        go func(i int, url string) {\n            defer wg.Done()\n            resp, err := http.Get(url)\n            if err != nil {\n                results[i] = \"error\"\n                return\n            }\n            defer resp.Body.Close()\n            results[i] = resp.Status\n        }(i, url)\n    }\n\n    wg.Wait()  // wait for all goroutines\n    return results\n}",
+    "explanation": "Goroutines are lightweight threads managed by the Go runtime (not OS threads). Start with the 'go' keyword. They're cheap — you can run hundreds of thousands. They share memory, so use channels or sync primitives for communication.",
+    "code": "// Start a goroutine\ngo func() {\n    fmt.Println(\"Hello from goroutine\")\n}()\n\n// Practical example\nfunc fetchAll(urls []string) []string {\n    results := make([]string, len(urls))\n    var wg sync.WaitGroup\n\n    for i, url := range urls {\n        wg.Add(1)\n        // Go 1.22+ gives each iteration its own i/url, so passing\n        // them as arguments is only needed on older versions.\n        go func(i int, url string) {\n            defer wg.Done()\n            resp, err := http.Get(url)\n            if err != nil {\n                results[i] = \"error\"\n                return\n            }\n            defer resp.Body.Close()\n            results[i] = resp.Status\n        }(i, url)\n    }\n\n    wg.Wait()  // wait for all goroutines\n    return results\n}",
     "tags": [
       "goroutines",
       "concurrency",
@@ -214,8 +214,8 @@
     "topic": "Slices",
     "difficulty": "beginner",
     "front": "How do slices work in Go?",
-    "explanation": "Slices are dynamic-length views into arrays. They have length (current elements) and capacity (underlying array size). Use make() to create, append() to add elements. Slices are reference types — multiple slices can share the same underlying array.",
-    "code": "// Create slices\nnums := []int{1, 2, 3, 4, 5}\nzeros := make([]int, 5)       // [0, 0, 0, 0, 0]\nwithCap := make([]int, 0, 10) // len=0, cap=10\n\n// Append\nnums = append(nums, 6, 7)\nnums = append(nums, []int{8, 9}...)  // spread\n\n// Slicing (like Python)\nnums[1:3]   // [2, 3]\nnums[:3]    // [1, 2, 3]\nnums[3:]    // [4, 5, 6, 7, 8, 9]\n\n// Length and capacity\nlen(nums)   // 9\ncap(nums)   // depends on growth\n\n// Iterate\nfor i, v := range nums {\n    fmt.Printf(\"index %d: %d\\n\", i, v)\n}\n\n// Copy (independent)\ncopy := make([]int, len(nums))\ncopy(copy, nums)",
+    "explanation": "Slices are dynamic-length views into arrays. They have a length (current elements) and a capacity (elements from the slice start to the end of the backing array). Use make() to create, append() to add elements. A slice is a small header (pointer, len, cap) passed by value; copies share the backing array until append has to reallocate.",
+    "code": "// Create slices\nnums := []int{1, 2, 3, 4, 5}\nzeros := make([]int, 5)       // [0, 0, 0, 0, 0]\nwithCap := make([]int, 0, 10) // len=0, cap=10\n\n// Append\nnums = append(nums, 6, 7)\nnums = append(nums, []int{8, 9}...)  // spread\n\n// Slicing (like Python)\nfmt.Println(nums[1:3]) // [2 3]\nfmt.Println(nums[:3])  // [1 2 3]\nfmt.Println(nums[3:])  // [4 5 6 7 8 9]\n\n// Length and capacity\nfmt.Println(len(nums)) // 9\nfmt.Println(cap(nums)) // depends on growth\n\n// Iterate\nfor i, v := range nums {\n    fmt.Printf(\"index %d: %d\\n\", i, v)\n}\n\n// Copy (independent)\ndst := make([]int, len(nums))\ncopy(dst, nums)",
     "tags": [
       "slices",
       "arrays",

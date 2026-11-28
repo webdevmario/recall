@@ -1,9 +1,5 @@
 import React from 'react';
-import { getCategories, getCategoryCounts } from '../utils/helpers.js';
-
-export default function Sidebar({ cards, activeCategory, onCategoryChange, stats }) {
-  const categories = getCategories(cards);
-  const counts = getCategoryCounts(cards);
+export default function Sidebar({ categories, counts, total, activeCategory, onCategoryChange, stats }) {
   const progressPct = stats.total > 0 ? Math.round((stats.reviewed / stats.total) * 100) : 0;
 
   return (
@@ -14,7 +10,7 @@ export default function Sidebar({ cards, activeCategory, onCategoryChange, stats
           <div className="progress-bar-bg">
             <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
           </div>
-          <div className="progress-text">{progressPct}% reviewed · {stats.total} cards</div>
+          <div className="progress-text">{progressPct}% reviewed · {stats.due} due · {stats.total} cards</div>
         </div>
       </div>
 
@@ -25,7 +21,7 @@ export default function Sidebar({ cards, activeCategory, onCategoryChange, stats
           onClick={() => onCategoryChange(null)}
         >
           <span>All Cards</span>
-          <span className="sidebar-count">{cards.length}</span>
+          <span className="sidebar-count">{total}</span>
         </div>
         {categories.map((cat) => (
           <div

@@ -6,8 +6,8 @@
     "topic": "let, const, and var",
     "difficulty": "beginner",
     "front": "What are the differences between let, const, and var?",
-    "explanation": "var is function-scoped and hoisted. let and const are block-scoped. const cannot be reassigned after declaration (but objects/arrays it references can still be mutated). Prefer const by default, use let when you need reassignment, and avoid var in modern code.",
-    "code": "var x = 1;    // function-scoped, hoisted\nlet y = 2;    // block-scoped, not hoisted\nconst z = 3;  // block-scoped, cannot reassign\n\nif (true) {\n  var a = 'visible outside';\n  let b = 'block only';\n}\n\nconsole.log(a); // 'visible outside'\nconsole.log(b); // ReferenceError",
+    "explanation": "var is function-scoped and hoisted (initialized to undefined). let and const are block-scoped and hoisted into the temporal dead zone, so using them before the declaration throws. const cannot be reassigned after declaration (but objects/arrays it references can still be mutated). Prefer const by default, use let when you need reassignment, and avoid var in modern code.",
+    "code": "var x = 1;    // function-scoped, hoisted\nlet y = 2;    // block-scoped, hoisted but in the TDZ\nconst z = 3;  // block-scoped, cannot reassign\n\nif (true) {\n  var a = 'visible outside';\n  let b = 'block only';\n}\n\nconsole.log(a); // 'visible outside'\nconsole.log(b); // ReferenceError",
     "tags": [
       "variables",
       "scope",
@@ -81,7 +81,7 @@
     "topic": "Truthy & Falsy",
     "difficulty": "beginner",
     "front": "What are the falsy values in JavaScript?",
-    "explanation": "There are exactly 8 falsy values: false, 0, -0, 0n, '' (empty string), null, undefined, and NaN. Everything else is truthy — including empty arrays [], empty objects {}, and the string 'false'.",
+    "explanation": "There are 8 falsy values: false, 0, -0, 0n, '' (empty string), null, undefined, and NaN. Everything else is truthy — including empty arrays [], empty objects {}, and the string 'false'. (The legacy document.all is a browser oddity that is also falsy.)",
     "code": "// The 8 falsy values\nBoolean(false)     // false\nBoolean(0)         // false\nBoolean(-0)        // false\nBoolean(0n)        // false\nBoolean('')        // false\nBoolean(null)      // false\nBoolean(undefined) // false\nBoolean(NaN)       // false\n\n// Surprising truthy values\nBoolean([])        // true (empty array)\nBoolean({})        // true (empty object)\nBoolean('false')   // true (non-empty string)",
     "tags": [
       "truthy",
@@ -157,19 +157,19 @@
     "topic": "Symbols",
     "difficulty": "advanced",
     "front": "What are Symbols and when would you use them?",
-    "explanation": "Symbols are unique, immutable primitives used as object property keys that won't collide with any other key. They're used for private-like properties, well-known built-in behaviors (Symbol.iterator), and avoiding naming conflicts.",
-    "code": "const id1 = Symbol('id');\nconst id2 = Symbol('id');\nid1 === id2  // false — every Symbol is unique\n\nconst user = { name: 'Ada', [id1]: 42 };\nuser[id1]            // 42\nObject.keys(user)    // ['name'] — symbol hidden\n\n// Well-known symbols\nclass Range {\n  constructor(start, end) {\n    this.start = start;\n    this.end = end;\n  }\n  [Symbol.iterator]() {\n    let current = this.start;\n    const end = this.end;\n    return {\n      next() {\n        return current <= end\n          ? { value: current++, done: false }\n          : { done: true };\n      }\n    };\n  }\n}\n[...new Range(1, 5)] // [1, 2, 3, 4, 5]",
+    "explanation": "Symbols are unique (except registered ones from Symbol.for()), immutable primitives used as object property keys that won't collide with any other key. They're used for private-like properties, well-known built-in behaviors (Symbol.iterator), and avoiding naming conflicts.",
+    "code": "const id1 = Symbol('id');\nconst id2 = Symbol('id');\nid1 === id2  // false — every Symbol() is unique\nSymbol.for('id') === Symbol.for('id') // true — global registry\n\nconst user = { name: 'Ada', [id1]: 42 };\nuser[id1]            // 42\nObject.keys(user)    // ['name'] — symbol hidden\n\n// Well-known symbols\nclass Range {\n  constructor(start, end) {\n    this.start = start;\n    this.end = end;\n  }\n  [Symbol.iterator]() {\n    let current = this.start;\n    const end = this.end;\n    return {\n      next() {\n        return current <= end\n          ? { value: current++, done: false }\n          : { done: true };\n      }\n    };\n  }\n}\n[...new Range(1, 5)] // [1, 2, 3, 4, 5]",
     "tags": [
       "symbols",
       "primitives",
       "iterators"
     ],
     "quiz": {
-      "question": "Are two Symbols with the same description equal?",
+      "question": "Are two Symbol('id') calls with the same description equal?",
       "options": [
         "Yes, always",
         "No, every Symbol is unique",
-        "Only with Symbol.for()",
+        "Only if the description is a string",
         "Only in strict mode"
       ],
       "answer": 1
@@ -183,7 +183,7 @@
     "difficulty": "beginner",
     "front": "How do arrow functions differ from regular functions?",
     "explanation": "Arrow functions have a shorter syntax, don't have their own 'this' binding (they inherit from the enclosing scope), can't be used as constructors, and don't have an 'arguments' object.",
-    "code": "// Regular function\nfunction add(a, b) { return a + b; }\n\n// Arrow function equivalents\nconst add = (a, b) => a + b;\nconst greet = name => `Hello, ${name}`;\nconst getObj = () => ({ key: 'value' });\n\n// 'this' behavior\nconst obj = {\n  name: 'Recall',\n  regular() { return this.name; },     // 'Recall'\n  arrow: () => this.name,               // undefined\n};",
+    "code": "// Regular function\nfunction add(a, b) { return a + b; }\n\n// Arrow function equivalents\nconst addArrow = (a, b) => a + b;\nconst greet = name => `Hello, ${name}`;\nconst getObj = () => ({ key: 'value' });\n\n// 'this' behavior\nconst obj = {\n  name: 'Recall',\n  regular() { return this.name; },     // 'Recall'\n  arrow: () => this.name,               // not obj.name — uses the outer scope's this\n};",
     "tags": [
       "functions",
       "arrow-functions",
@@ -518,7 +518,7 @@
     "difficulty": "intermediate",
     "front": "How is 'this' determined in JavaScript?",
     "explanation": "'this' depends on HOW a function is called. Four binding rules in precedence: new binding, explicit (call/apply/bind), implicit (dot notation), default (global/undefined).",
-    "code": "const obj = {\n  name: 'Recall',\n  greet() { return this.name; },\n};\nobj.greet();           // 'Recall' (implicit)\n\nconst other = { name: 'Other' };\nobj.greet.call(other); // 'Other' (explicit)\n\nconst fn = obj.greet;\nfn();                  // undefined (default)\n\nconst bound = obj.greet.bind(obj);\nbound();               // 'Recall' (explicit)\n\nfunction User(name) { this.name = name; }\nnew User('Ada');       // this = new object",
+    "code": "const obj = {\n  name: 'Recall',\n  greet() { return this.name; },\n};\nobj.greet();           // 'Recall' (implicit)\n\nconst other = { name: 'Other' };\nobj.greet.call(other); // 'Other' (explicit)\n\nconst fn = obj.greet;\nfn();                  // TypeError in strict mode (this is undefined)\n\nconst bound = obj.greet.bind(obj);\nbound();               // 'Recall' (explicit)\n\nfunction User(name) { this.name = name; }\nnew User('Ada');       // this = new object",
     "tags": [
       "this",
       "binding",
@@ -571,7 +571,7 @@
     "difficulty": "intermediate",
     "front": "What are the key static Object methods?",
     "explanation": "Object.keys/values/entries for iteration, assign for merging, freeze/seal for immutability, create for prototype-based objects, fromEntries for converting key-value pairs back.",
-    "code": "const user = { name: 'Ada', age: 36, city: 'Austin' };\n\nObject.keys(user);    // ['name', 'age', 'city']\nObject.values(user);  // ['Ada', 36, 'Austin']\nObject.entries(user);  // [['name','Ada'], ...]\n\n// Merging (shallow)\nObject.assign({}, defaults, prefs);\n\n// Immutability\nconst config = Object.freeze({ debug: false });\nconfig.debug = true; // silently fails\n\n// Transform & rebuild\nconst upper = Object.fromEntries(\n  Object.entries(user).map(([k, v]) => [k, String(v).toUpperCase()])\n);",
+    "code": "const user = { name: 'Ada', age: 36, city: 'Austin' };\n\nObject.keys(user);    // ['name', 'age', 'city']\nObject.values(user);  // ['Ada', 36, 'Austin']\nObject.entries(user);  // [['name','Ada'], ...]\n\n// Merging (shallow)\nconst defaults = { theme: 'dark' }, prefs = { theme: 'light' };\nObject.assign({}, defaults, prefs);\n\n// Immutability\nconst config = Object.freeze({ debug: false });\nconfig.debug = true; // ignored in sloppy mode, TypeError in strict mode\n\n// Transform & rebuild\nconst upper = Object.fromEntries(\n  Object.entries(user).map(([k, v]) => [k, String(v).toUpperCase()])\n);",
     "tags": [
       "objects",
       "Object.keys",
@@ -582,7 +582,7 @@
       "question": "Object.freeze() prevents...",
       "options": [
         "Reading properties",
-        "Adding or modifying properties",
+        "Adding, modifying, or deleting properties",
         "Only adding new",
         "Only deleting"
       ],
@@ -621,7 +621,7 @@
     "topic": "Promises",
     "difficulty": "intermediate",
     "front": "What is a Promise and its three states?",
-    "explanation": "A Promise represents a value that may not be available yet. Three states: pending (initial), fulfilled (resolved), rejected (failed). Chain with .then(), handle errors with .catch().",
+    "explanation": "A Promise represents a value that may not be available yet. Three states: pending (initial), fulfilled (succeeded with a value), rejected (failed). Chain with .then(), handle errors with .catch().",
     "code": "const fetchUser = new Promise((resolve, reject) => {\n  setTimeout(() => {\n    const success = true;\n    success\n      ? resolve({ id: 1, name: 'Ada' })\n      : reject(new Error('Not found'));\n  }, 1000);\n});\n\nfetchUser\n  .then(user => console.log(user.name))\n  .catch(err => console.error(err.message))\n  .finally(() => console.log('Done'));",
     "tags": [
       "async",
@@ -648,7 +648,7 @@
     "difficulty": "intermediate",
     "front": "How does async/await simplify Promise handling?",
     "explanation": "async/await is syntactic sugar over Promises. An async function always returns a Promise. await pauses until the Promise resolves. Error handling uses try/catch.",
-    "code": "// Without async/await\nfunction getUser() {\n  return fetch('/api/user')\n    .then(res => res.json())\n    .then(user => fetch(`/api/posts/${user.id}`))\n    .then(res => res.json());\n}\n\n// With async/await\nasync function getUser() {\n  try {\n    const res = await fetch('/api/user');\n    const user = await res.json();\n    const postsRes = await fetch(`/api/posts/${user.id}`);\n    return await postsRes.json();\n  } catch (err) {\n    console.error('Failed:', err.message);\n  }\n}",
+    "code": "// Without async/await\nfunction getUserThen() {\n  return fetch('/api/user')\n    .then(res => res.json())\n    .then(user => fetch(`/api/posts/${user.id}`))\n    .then(res => res.json());\n}\n\n// With async/await\nasync function getUserAsync() {\n  try {\n    const res = await fetch('/api/user');\n    const user = await res.json();\n    const postsRes = await fetch(`/api/posts/${user.id}`);\n    return await postsRes.json();\n  } catch (err) {\n    console.error('Failed:', err.message);\n  }\n}",
     "tags": [
       "async",
       "await",
@@ -712,7 +712,7 @@
       "options": [
         "All reject",
         "Any rejects",
-        "First rejects",
+        "Only the first promise in the array rejects",
         "Never"
       ],
       "answer": 1
@@ -959,7 +959,7 @@
     "topic": "Event Handling & Delegation",
     "difficulty": "intermediate",
     "front": "How does event delegation work?",
-    "explanation": "Events bubble up from target to root. Delegation attaches one listener to a parent instead of many on children. More efficient and works with dynamic elements.",
+    "explanation": "Most events bubble up from the target to the root (focus, blur, mouseenter and mouseleave don't). Delegation attaches one listener to a parent instead of many on children. More efficient and works with dynamic elements.",
     "code": "// Event delegation\nconst list = document.querySelector('ul');\nlist.addEventListener('click', (e) => {\n  const item = e.target.closest('li');\n  if (!item) return;\n  console.log('Item:', item.textContent);\n});\n\n// Prevent default\nform.addEventListener('submit', (e) => {\n  e.preventDefault();\n});\n\n// Stop propagation\nel.addEventListener('click', (e) => {\n  e.stopPropagation();\n});",
     "tags": [
       "events",
@@ -1039,7 +1039,7 @@
     "difficulty": "intermediate",
     "front": "When should you use Map and Set?",
     "explanation": "Map allows any key type, has guaranteed order, .size, and better perf for frequent changes. Set stores unique values only. Both are iterable.",
-    "code": "// Map\nconst map = new Map();\nmap.set('name', 'Ada');\nmap.set(42, 'answer');\nmap.get('name');    // 'Ada'\nmap.has(42);        // true\nmap.size;           // 2\n\nfor (const [key, val] of map) { ... }\n\n// Set — unique values\nconst set = new Set([1, 2, 2, 3, 3]);\n// Set { 1, 2, 3 }\n\n// Deduplicate array\nconst unique = [...new Set([1, 1, 2, 2, 3])]; // [1, 2, 3]",
+    "code": "// Map\nconst map = new Map();\nmap.set('name', 'Ada');\nmap.set(42, 'answer');\nmap.get('name');    // 'Ada'\nmap.has(42);        // true\nmap.size;           // 2\n\nfor (const [key, val] of map) {\n  console.log(key, val);\n}\n\n// Set — unique values\nconst set = new Set([1, 2, 2, 3, 3]);\n// Set { 1, 2, 3 }\n\n// Deduplicate array\nconst unique = [...new Set([1, 1, 2, 2, 3])]; // [1, 2, 3]",
     "tags": [
       "map",
       "set",
@@ -1218,13 +1218,13 @@
     "topic": "structuredClone",
     "difficulty": "intermediate",
     "front": "How do you deep clone objects?",
-    "explanation": "structuredClone() is the built-in deep clone (2022). Unlike spread/Object.assign (shallow), it handles nested objects, Maps, Sets, Dates. Doesn't clone functions or DOM nodes.",
+    "explanation": "structuredClone() is the built-in deep clone, a platform API (browsers and Node 17+, ~2022) rather than part of ECMAScript. Unlike spread/Object.assign (shallow), it handles nested objects, Maps, Sets, Dates and circular references. Functions and DOM nodes throw a DataCloneError, and class instances lose their prototype.",
     "code": "const original = {\n  name: 'Ada',\n  scores: [95, 87],\n  address: { city: 'Austin' },\n  joined: new Date('2024-01-15'),\n};\n\n// Shallow — nested objects shared\nconst shallow = { ...original };\nshallow.address.city = 'Dallas';\noriginal.address.city; // 'Dallas' — mutated!\n\n// Deep — fully independent\nconst deep = structuredClone(original);\ndeep.address.city = 'Houston';\noriginal.address.city; // 'Dallas' — safe",
     "tags": [
       "structuredClone",
       "deep-clone",
       "objects",
-      "es2022"
+      "web-api"
     ],
     "quiz": {
       "question": "structuredClone creates a...",
@@ -1250,7 +1250,7 @@
       "at",
       "groupBy",
       "arrays",
-      "es2023"
+      "es2022"
     ],
     "quiz": {
       "question": "arr.at(-1) returns...",
@@ -1271,7 +1271,7 @@
     "difficulty": "intermediate",
     "front": "What are ??=, ||=, and &&=?",
     "explanation": "||= assigns if falsy. &&= assigns if truthy. ??= assigns if null/undefined. Great for setting defaults. ??= is usually what you want since it preserves 0 and ''.",
-    "code": "let name = '';\nname ||= 'Anonymous'; // 'Anonymous'\n\nlet count = 0;\ncount ||= 10; // 10 (careful — 0 is falsy!)\ncount ??= 10; // 0 (??= preserves 0)\n\nlet city = null;\ncity ??= 'Unknown'; // 'Unknown'\n\nlet user = { name: 'Ada', session: 'abc' };\nuser.session &&= encrypt(user.session);",
+    "code": "let name = '';\nname ||= 'Anonymous'; // 'Anonymous'\n\nlet count = 0;\ncount ||= 10; // 10 (careful — 0 is falsy!)\ncount = 0;\ncount ??= 10; // 0 (??= preserves 0)\n\nlet city = null;\ncity ??= 'Unknown'; // 'Unknown'\n\nlet user = { name: 'Ada', session: 'abc' };\nuser.session &&= encrypt(user.session);",
     "tags": [
       "logical-assignment",
       "operators",
@@ -1296,7 +1296,7 @@
     "topic": "JSON",
     "difficulty": "beginner",
     "front": "How do JSON.stringify and JSON.parse work?",
-    "explanation": "stringify converts to JSON string. parse converts back. Functions, undefined, and Symbols are silently dropped by stringify. Use replacer/reviver for custom handling.",
+    "explanation": "stringify converts to JSON string. parse converts back. Functions, undefined, and Symbols are silently dropped from objects by stringify (they become null inside arrays), and BigInt throws a TypeError. Use replacer/reviver for custom handling.",
     "code": "const data = { name: 'Ada', age: 36 };\n\nJSON.stringify(data);\n// '{\"name\":\"Ada\",\"age\":36}'\n\nJSON.stringify(data, null, 2); // pretty\n\nconst obj = JSON.parse('{\"name\":\"Ada\"}');\n\n// Filter with replacer\nJSON.stringify(data, ['name']); // '{\"name\":\"Ada\"}'\n\n// Gotchas — silently dropped\nJSON.stringify({\n  fn: () => {},     // dropped\n  undef: undefined, // dropped\n  sym: Symbol('x'), // dropped\n}); // '{}'",
     "tags": [
       "json",
@@ -1348,7 +1348,7 @@
     "difficulty": "intermediate",
     "front": "What does 'use strict' do?",
     "explanation": "Strict mode catches common mistakes as errors: undeclared variables throw, duplicate params throw, this is undefined in plain calls. ES modules are always strict.",
-    "code": "'use strict';\n\nx = 10; // ReferenceError (creates global without strict)\n\nconst obj = Object.freeze({ a: 1 });\nobj.a = 2; // TypeError\n\nfunction add(a, a) {} // SyntaxError\n\nfunction getThis() { return this; }\ngetThis(); // undefined (not window)\n\n// ES modules always strict\nimport x from './mod.js';",
+    "code": "'use strict';\n\nx = 10; // ReferenceError (creates global without strict)\n\nconst obj = Object.freeze({ a: 1 });\nobj.a = 2; // TypeError\n\n// function add(a, a) {} // SyntaxError (duplicate params)\n\nfunction getThis() { return this; }\ngetThis(); // undefined (not window)\n\n// ES modules are always strict (no 'use strict' needed)\n// import y from './mod.js';",
     "tags": [
       "strict-mode",
       "errors",
@@ -1398,7 +1398,7 @@
     "topic": "WeakMap and WeakRef",
     "difficulty": "advanced",
     "front": "What are WeakMap and WeakRef?",
-    "explanation": "WeakMap holds weak references to object keys — if nothing else references the key, it can be garbage collected. Prevents memory leaks. WeakRef provides a weak reference to any object.",
+    "explanation": "WeakMap holds weak references to its keys (objects, or non-registered symbols since ES2023) — if nothing else references the key, it can be garbage collected. Prevents memory leaks. WeakRef provides a weak reference to any object.",
     "code": "const metadata = new WeakMap();\nlet user = { name: 'Ada' };\nmetadata.set(user, { lastLogin: Date.now() });\nuser = null; // eligible for GC\n\n// Private data pattern\nconst privates = new WeakMap();\nclass User {\n  constructor(name, ssn) {\n    this.name = name;\n    privates.set(this, { ssn });\n  }\n  getSSN() { return privates.get(this).ssn; }\n}\n\n// WeakRef\nlet target = { data: 'important' };\nconst ref = new WeakRef(target);\nref.deref(); // object or undefined if GC'd",
     "tags": [
       "WeakMap",
@@ -1407,12 +1407,12 @@
       "memory"
     ],
     "quiz": {
-      "question": "WeakMap keys must be...",
+      "question": "Can a string be used as a WeakMap key?",
       "options": [
-        "Strings only",
-        "Primitives only",
-        "Objects only",
-        "Any type"
+        "Yes, any value works",
+        "Yes, but only short strings",
+        "No — keys must be objects (or non-registered symbols)",
+        "No — keys must be numbers"
       ],
       "answer": 2
     }

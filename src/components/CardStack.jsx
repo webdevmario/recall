@@ -1,47 +1,65 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Card from './Card.jsx';
 import { formatInterval } from '../utils/helpers.js';
+import { calculateNext } from '../hooks/useSpacedRepetition.js';
 
-export default function CardStack({ cards, onRate, getCardState }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+const RATINGS = [
+  { value: 0, key: '1', label: 'Hard', className: 'hard' },
+  { value: 1, key: '2', label: 'Good', className: 'good' },
+  { value: 2, key: '3', label: 'Easy', className: 'easy' },
+];
+
+/**
+ * Flashcard deck. Remounted (via `key` in App) whenever language, category or
+ * deck mode changes, so index/flip state start fresh.
+ *
+ * deck === 'due': rated cards drop out of `cards`, so the index stays put and
+ *                 the next due card slides into place.
+ * deck === 'all': the list is fixed; rating advances to the next card.
+ */
+export default function CardStack({
+  cards,
+  deck,
+  onDeckChange,
+  dueCount,
+  totalCount,
+  onRate,
+  getCardState,
+}) {
+  const [index, setIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
 
+  const currentIndex = Math.min(index, Math.max(cards.length - 1, 0));
   const currentCard = cards[currentIndex];
 
-  // Reset flip state when card changes
   useEffect(() => {
     setIsFlipped(false);
-  }, [currentIndex]);
-
-  // Reset index if cards change (e.g., category switch)
-  useEffect(() => {
-    setCurrentIndex(0);
-    setIsFlipped(false);
-  }, [cards]);
+  }, [currentCard?.id]);
 
   const goNext = useCallback(() => {
-    if (currentIndex < cards.length - 1) {
-      setCurrentIndex((i) => i + 1);
-    }
-  }, [currentIndex, cards.length]);
+    setIndex((i) => Math.min(i + 1, cards.length - 1));
+  }, [cards.length]);
 
   const goPrev = useCallback(() => {
-    if (currentIndex > 0) {
-      setCurrentIndex((i) => i - 1);
-    }
-  }, [currentIndex]);
+    setIndex((i) => Math.max(Math.min(i, cards.length - 1) - 1, 0));
+  }, [cards.length]);
 
   const handleRate = useCallback(
     (rating) => {
+      if (!currentCard) return;
       onRate(currentCard.id, rating);
-      goNext();
+      if (deck === 'all') goNext();
+      else setIsFlipped(false);
     },
-    [currentCard, onRate, goNext]
+    [currentCard, onRate, goNext, deck]
   );
 
-  // Keyboard navigation
   useEffect(() => {
     function handleKey(e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (!currentCard) return;
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         setIsFlipped((f) => !f);
@@ -50,80 +68,96 @@ export default function CardStack({ cards, onRate, getCardState }) {
       } else if (e.key === 'ArrowLeft' || e.key === 'h') {
         goPrev();
       } else if (isFlipped) {
-        if (e.key === '1') handleRate(0);
-        if (e.key === '2') handleRate(1);
-        if (e.key === '3') handleRate(2);
+        const r = RATINGS.find((x) => x.key === e.key);
+        if (r) handleRate(r.value);
       }
     }
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [goNext, goPrev, handleRate, isFlipped]);
+  }, [goNext, goPrev, handleRate, isFlipped, currentCard]);
+
+  const deckToggle = (
+    <div className="deck-toggle" role="group" aria-label="Deck">
+      <button
+        className={`deck-toggle-btn ${deck === 'due' ? 'active' : ''}`}
+        onClick={() => onDeckChange('due')}
+      >
+        Due <span className="deck-toggle-count">{dueCount}</span>
+      </button>
+      <button
+        className={`deck-toggle-btn ${deck === 'all' ? 'active' : ''}`}
+        onClick={() => onDeckChange('all')}
+      >
+        All <span className="deck-toggle-count">{totalCount}</span>
+      </button>
+    </div>
+  );
 
   if (!currentCard) {
     return (
-      <div className="empty-state">
-        <div className="empty-state-icon">✓</div>
-        <div className="empty-state-text">All caught up!</div>
-        <div className="empty-state-hint">No cards due for review right now.</div>
+      <div className="card-stack fade-in">
+        <div className="card-progress-row">{deckToggle}</div>
+        <div className="empty-state">
+          <div className="empty-state-icon">✓</div>
+          <div className="empty-state-text">All caught up!</div>
+          <div className="empty-state-hint">
+            No cards due right now. Switch to <strong>All</strong> to browse anyway.
+          </div>
+        </div>
       </div>
     );
   }
 
   const cardState = getCardState(currentCard.id);
-  const nextInterval = {
-    hard: formatInterval(0.5),
-    good: cardState.reps === 0 ? formatInterval(1) : formatInterval(Math.round((cardState.interval || 1) * cardState.ease)),
-    easy: cardState.reps === 0 ? formatInterval(3) : formatInterval(Math.round((cardState.interval || 1) * cardState.ease * 1.3)),
-  };
+  const preview = (rating) => formatInterval(calculateNext(cardState, rating).interval);
 
   return (
     <div className="card-stack fade-in">
-      {/* Progress Row */}
       <div className="card-progress-row">
-        <div className="card-counter">
-          <span>{currentIndex + 1}</span> / {cards.length}
+        {deckToggle}
+        <div className="card-progress-meta">
+          <div className="card-counter">
+            {deck === 'due' ? (
+              <>
+                <span>{cards.length}</span> left
+              </>
+            ) : (
+              <>
+                <span>{currentIndex + 1}</span> / {cards.length}
+              </>
+            )}
+          </div>
+          <span className={`difficulty-badge ${currentCard.difficulty}`}>
+            {currentCard.difficulty}
+          </span>
         </div>
-        <span className={`difficulty-badge ${currentCard.difficulty}`}>
-          {currentCard.difficulty}
-        </span>
       </div>
 
-      {/* Card */}
       <Card
         card={currentCard}
         isFlipped={isFlipped}
         onFlip={() => setIsFlipped((f) => !f)}
       />
 
-      {/* Navigation / Rating */}
       {isFlipped ? (
         <div className="rating-buttons slide-up">
-          <button className="rating-btn hard" onClick={() => handleRate(0)}>
-            <span className="rating-label">Hard</span>
-            <span className="rating-interval">{nextInterval.hard}</span>
-          </button>
-          <button className="rating-btn good" onClick={() => handleRate(1)}>
-            <span className="rating-label">Good</span>
-            <span className="rating-interval">{nextInterval.good}</span>
-          </button>
-          <button className="rating-btn easy" onClick={() => handleRate(2)}>
-            <span className="rating-label">Easy</span>
-            <span className="rating-interval">{nextInterval.easy}</span>
-          </button>
+          {RATINGS.map((r) => (
+            <button
+              key={r.value}
+              className={`rating-btn ${r.className}`}
+              onClick={() => handleRate(r.value)}
+            >
+              <span className="rating-label">{r.label}</span>
+              <span className="rating-interval">{preview(r.value)}</span>
+            </button>
+          ))}
         </div>
       ) : (
         <div className="card-nav">
-          <button
-            className="card-nav-btn"
-            onClick={goPrev}
-            disabled={currentIndex === 0}
-          >
-            ← Previous
+          <button className="card-nav-btn" onClick={goPrev} disabled={currentIndex === 0}>
+            ← <span className="nav-label">Previous</span>
           </button>
-          <button
-            className="card-nav-btn"
-            onClick={() => setIsFlipped(true)}
-          >
+          <button className="card-nav-btn card-nav-primary" onClick={() => setIsFlipped(true)}>
             Reveal Answer
           </button>
           <button
@@ -131,7 +165,7 @@ export default function CardStack({ cards, onRate, getCardState }) {
             onClick={goNext}
             disabled={currentIndex === cards.length - 1}
           >
-            Next →
+            <span className="nav-label">Next</span> →
           </button>
         </div>
       )}

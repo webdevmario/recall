@@ -5,8 +5,9 @@ A flashcard-style reference app for programming concepts. Built to make reviewin
 ## Features
 
 - **Flashcard Mode** — Flip cards to reveal explanations and syntax-highlighted code snippets
-- **Quiz Mode** — Test yourself with multiple-choice self-grading on concepts you've studied
-- **Spaced Repetition** — SM-2 algorithm: cards you struggle with appear sooner, easy cards fade out
+- **Quiz Mode** — Multiple choice with shuffled answers (keys 1–4 or A–D)
+- **Spaced Repetition** — SM-2 algorithm with a **Due** deck (what's due now) and an **All** deck (browse everything)
+- **Saved locally** — Progress, bookmarks, notes and your last language/mode persist in localStorage
 - **Multi-Language** — JavaScript (55 cards), Python (15), PHP (9), Go (9) — with room to grow
 - **Syntax Highlighting** — Accurate, beautiful code rendering via Highlight.js (Tokyo Night theme)
 - **Bookmarks** — Save links to docs, articles, and tutorials with personal notes per language
@@ -17,7 +18,7 @@ A flashcard-style reference app for programming concepts. Built to make reviewin
 ## Getting Started
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/recall.git
+git clone https://github.com/webdevmario/recall.git
 cd recall
 npm install
 npm run dev
@@ -101,6 +102,7 @@ Cards live in `src/data/` as JSON files. Each card follows this shape:
 | `npm run dev` | Start dev server |
 | `npm run build` | Production build |
 | `npm run preview` | Preview production build |
+| `npm run deploy` | Build and copy to `~/Sites/recall` (served on the Mac mini; see CLAUDE.md) |
 
 ## Tech Stack
 
@@ -111,13 +113,13 @@ Cards live in `src/data/` as JSON files. Each card follows this shape:
 
 ## Roadmap
 
-- [ ] Persist progress/bookmarks/notes to localStorage
+- [x] Persist progress/bookmarks/notes to localStorage
 - [ ] Add TypeScript card set
 - [ ] Add Rust card set
 - [ ] Search / filter cards by keyword or tag
 - [ ] Import/export card data as JSON
 - [ ] Dark/light theme toggle
-- [ ] Mobile-optimized layout
+- [x] Mobile-optimized layout
 - [ ] Statistics dashboard with review charts
 
 ## License

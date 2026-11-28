@@ -186,7 +186,7 @@
     "topic": "Classes & OOP",
     "difficulty": "intermediate",
     "front": "How do Python classes work?",
-    "explanation": "Classes use the class keyword. __init__ is the constructor, self refers to the instance. Python supports single and multiple inheritance, properties, class methods, static methods, and dunder methods.",
+    "explanation": "Classes use the class keyword. __init__ is the initializer (__new__ creates the instance), self refers to the instance. Python supports single and multiple inheritance, properties, class methods, static methods, and dunder methods.",
     "code": "class User:\n    # Class variable\n    count = 0\n\n    def __init__(self, name, email):\n        self.name = name      # Instance variable\n        self.email = email\n        User.count += 1\n\n    def greet(self):\n        return f'Hi, I\\'m {self.name}'\n\n    @property\n    def domain(self):\n        return self.email.split('@')[1]\n\n    @classmethod\n    def from_dict(cls, data):\n        return cls(data['name'], data['email'])\n\n    @staticmethod\n    def validate_email(email):\n        return '@' in email\n\n    def __repr__(self):\n        return f'User({self.name!r})'\n\nuser = User('Ada', 'ada@example.com')\nuser.domain  # 'example.com'",
     "tags": [
       "classes",
@@ -212,8 +212,8 @@
     "topic": "Dunder Methods",
     "difficulty": "intermediate",
     "front": "What are dunder (magic) methods?",
-    "explanation": "Dunder methods (__name__) let you define how objects behave with built-in operations: __str__ for str(), __len__ for len(), __getitem__ for indexing, __iter__ for iteration. They make your classes work naturally with Python syntax.",
-    "code": "class Vector:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __repr__(self):\n        return f'Vector({self.x}, {self.y})'\n\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n\n    def __len__(self):\n        return int((self.x**2 + self.y**2) ** 0.5)\n\n    def __iter__(self):\n        yield self.x\n        yield self.y\n\nv1 = Vector(3, 4)\nv2 = Vector(1, 2)\nv1 + v2        # Vector(4, 6)\nlen(v1)        # 5\nlist(v1)       # [3, 4]",
+    "explanation": "Dunder methods (__xxx__) let you define how objects behave with built-in operations: __str__ for str(), __len__ for len(), __abs__ for abs(), __getitem__ for indexing, __iter__ for iteration. They make your classes work naturally with Python syntax.",
+    "code": "class Vector:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __repr__(self):\n        return f'Vector({self.x}, {self.y})'\n\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n\n    def __abs__(self):\n        return (self.x**2 + self.y**2) ** 0.5\n\n    def __iter__(self):\n        yield self.x\n        yield self.y\n\nv1 = Vector(3, 4)\nv2 = Vector(1, 2)\nv1 + v2        # Vector(4, 6)\nabs(v1)        # 5.0\nlist(v1)       # [3, 4]",
     "tags": [
       "dunder",
       "magic-methods",
@@ -263,7 +263,7 @@
     "topic": "Dictionaries",
     "difficulty": "beginner",
     "front": "How do Python dictionaries work?",
-    "explanation": "Dicts store key-value pairs with O(1) lookup. Keys must be hashable (immutable). get() with default avoids KeyError. Dict comprehensions, merging with |, and unpacking with ** are common patterns.",
+    "explanation": "Dicts store key-value pairs with O(1) lookup. Keys must be hashable (e.g. str, int, tuples of hashables). Dicts keep insertion order (3.7+). get() with default avoids KeyError. Dict comprehensions, merging with |, and unpacking with ** are common patterns.",
     "code": "# Create\nuser = {'name': 'Ada', 'age': 36}\nuser = dict(name='Ada', age=36)\n\n# Access\nuser['name']           # 'Ada'\nuser.get('city', 'N/A')  # 'N/A' (no KeyError)\n\n# Modify\nuser['city'] = 'Austin'\nuser.update({'age': 37, 'role': 'dev'})\n\n# Iterate\nfor key, val in user.items():\n    print(f'{key}: {val}')\n\n# Merge (Python 3.9+)\ndefaults = {'theme': 'dark', 'lang': 'en'}\nprefs = {'theme': 'light'}\nmerged = defaults | prefs  # {'theme': 'light', 'lang': 'en'}\n\n# Comprehension\nsquares = {x: x**2 for x in range(5)}",
     "tags": [
       "dict",
@@ -315,7 +315,7 @@
     "difficulty": "intermediate",
     "front": "What are Python generators?",
     "explanation": "Generators use yield to produce values lazily — one at a time, on demand. They're memory-efficient for large sequences. Generator expressions use () instead of []. They maintain state between yields.",
-    "code": "# Generator function\ndef countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nfor num in countdown(5):\n    print(num)  # 5, 4, 3, 2, 1\n\n# Generator expression\nsquares = (x**2 for x in range(1000000))\nnext(squares)  # 0\nnext(squares)  # 1 (computed on demand)\n\n# Memory comparison\nimport sys\nlist_comp = [x**2 for x in range(10000)]\ngen_expr = (x**2 for x in range(10000))\nsys.getsizeof(list_comp)  # ~87,616 bytes\nsys.getsizeof(gen_expr)   # ~208 bytes",
+    "code": "# Generator function\ndef countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nfor num in countdown(5):\n    print(num)  # 5, 4, 3, 2, 1\n\n# Generator expression\nsquares = (x**2 for x in range(1000000))\nnext(squares)  # 0\nnext(squares)  # 1 (computed on demand)\n\n# Memory comparison\nimport sys\nlist_comp = [x**2 for x in range(10000)]\ngen_expr = (x**2 for x in range(10000))\nsys.getsizeof(list_comp)  # ~85 KB\nsys.getsizeof(gen_expr)   # ~100-200 bytes (varies by version)",
     "tags": [
       "generators",
       "yield",
@@ -340,7 +340,7 @@
     "topic": "Imports & Packages",
     "difficulty": "beginner",
     "front": "How do Python imports work?",
-    "explanation": "import loads modules. from...import gets specific names. Packages are directories with __init__.py. Use relative imports within packages. if __name__ == '__main__' guards script execution.",
+    "explanation": "import loads modules. from...import gets specific names. Packages are directories of modules; __init__.py marks a regular package but is optional since 3.3 (namespace packages). Use relative imports within packages. if __name__ == '__main__' guards script execution.",
     "code": "# Import entire module\nimport os\nos.path.join('a', 'b')\n\n# Import specific names\nfrom pathlib import Path\nfrom collections import defaultdict, Counter\n\n# Alias\nimport numpy as np\nfrom datetime import datetime as dt\n\n# Relative imports (in packages)\nfrom . import sibling_module\nfrom ..utils import helper\n\n# Guard for script vs import\nif __name__ == '__main__':\n    main()  # only runs when executed directly",
     "tags": [
       "imports",
@@ -367,7 +367,7 @@
     "difficulty": "intermediate",
     "front": "What are context managers (with statement)?",
     "explanation": "Context managers handle setup/teardown using the with statement. They ensure cleanup happens even if exceptions occur. Files, locks, and database connections commonly use them. Create custom ones with __enter__/__exit__ or @contextmanager.",
-    "code": "# File handling (auto-closes)\nwith open('data.txt', 'r') as f:\n    content = f.read()\n# f is automatically closed here\n\n# Custom context manager\nfrom contextlib import contextmanager\n\n@contextmanager\ndef timer(label):\n    import time\n    start = time.time()\n    yield  # code inside 'with' runs here\n    elapsed = time.time() - start\n    print(f'{label}: {elapsed:.4f}s')\n\nwith timer('Processing'):\n    # expensive operation\n    sum(range(1000000))\n# prints: Processing: 0.0312s",
+    "code": "# File handling (auto-closes)\nwith open('data.txt', 'r') as f:\n    content = f.read()\n# f is automatically closed here\n\n# Custom context manager\nfrom contextlib import contextmanager\n\n@contextmanager\ndef timer(label):\n    import time\n    start = time.time()\n    try:\n        yield  # code inside 'with' runs here\n    finally:\n        elapsed = time.time() - start\n        print(f'{label}: {elapsed:.4f}s')\n\nwith timer('Processing'):\n    # expensive operation\n    sum(range(1000000))\n# prints: Processing: 0.0312s",
     "tags": [
       "context-manager",
       "with",

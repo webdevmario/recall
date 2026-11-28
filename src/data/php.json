@@ -82,8 +82,8 @@
     "topic": "Classes & OOP",
     "difficulty": "intermediate",
     "front": "How do PHP classes work?",
-    "explanation": "PHP has full OOP: classes, interfaces, traits, abstract classes, enums. Visibility modifiers (public, protected, private), constructor promotion, readonly properties, and named arguments make for expressive code.",
-    "code": "<?php\nclass User {\n    // Constructor promotion (PHP 8.0+)\n    public function __construct(\n        private readonly string $name,\n        private string $email,\n        private string $role = 'user',\n    ) {}\n\n    public function getName(): string {\n        return $this->name;\n    }\n\n    public function isAdmin(): bool {\n        return $this->role === 'admin';\n    }\n}\n\n// Inheritance\nclass Admin extends User {\n    public function __construct(string $name, string $email) {\n        parent::__construct($name, $email, 'admin');\n    }\n}\n\n// Interfaces & Traits\ninterface Loggable {\n    public function toLog(): string;\n}\n\ntrait HasTimestamps {\n    public DateTime $createdAt;\n}",
+    "explanation": "PHP has full OOP: classes, interfaces, traits, abstract classes, enums. Visibility modifiers (public, protected, private), constructor promotion and named arguments (8.0), plus enums and readonly properties (8.1), make for expressive code.",
+    "code": "<?php\nclass User {\n    // Constructor promotion (8.0+), readonly (8.1+)\n    public function __construct(\n        private readonly string $name,\n        private string $email,\n        private string $role = 'user',\n    ) {}\n\n    public function getName(): string {\n        return $this->name;\n    }\n\n    public function isAdmin(): bool {\n        return $this->role === 'admin';\n    }\n}\n\n// Inheritance\nclass Admin extends User {\n    public function __construct(string $name, string $email) {\n        parent::__construct($name, $email, 'admin');\n    }\n}\n\n// Interfaces & Traits\ninterface Loggable {\n    public function toLog(): string;\n}\n\ntrait HasTimestamps {\n    public DateTime $createdAt;\n}",
     "tags": [
       "classes",
       "oop",
@@ -134,8 +134,8 @@
     "topic": "Exceptions",
     "difficulty": "beginner",
     "front": "How does PHP exception handling work?",
-    "explanation": "PHP uses try/catch/finally like most languages. catch can catch multiple types with |. PHP 8 added non-capturing catches and match expressions for cleaner error handling.",
-    "code": "<?php\ntry {\n    $data = json_decode($input, true, 512, JSON_THROW_ON_ERROR);\n    processData($data);\n} catch (JsonException $e) {\n    log('Invalid JSON: ' . $e->getMessage());\n} catch (RuntimeException | InvalidArgumentException $e) {\n    log('Processing error: ' . $e->getMessage());\n} catch (Throwable) {\n    // Non-capturing catch (PHP 8.0+)\n    log('Unknown error occurred');\n} finally {\n    cleanup();\n}\n\n// Custom exception\nclass ValidationException extends RuntimeException {\n    public function __construct(\n        public readonly string $field,\n        string $message,\n    ) {\n        parent::__construct($message);\n    }\n}",
+    "explanation": "PHP uses try/catch/finally like most languages. catch can catch multiple types with |. PHP 8.0 added non-capturing catches and throw as an expression.",
+    "code": "<?php\ntry {\n    $data = json_decode($input, true, 512, JSON_THROW_ON_ERROR);\n    processData($data);\n} catch (JsonException $e) {\n    error_log('Invalid JSON: ' . $e->getMessage());\n} catch (RuntimeException | InvalidArgumentException $e) {\n    error_log('Processing error: ' . $e->getMessage());\n} catch (Throwable) {\n    // Non-capturing catch (PHP 8.0+)\n    error_log('Unknown error occurred');\n} finally {\n    cleanup();\n}\n\n// Custom exception\nclass ValidationException extends RuntimeException {\n    public function __construct(\n        public readonly string $field,\n        string $message,\n    ) {\n        parent::__construct($message);\n    }\n}",
     "tags": [
       "exceptions",
       "try-catch",
@@ -160,7 +160,7 @@
     "difficulty": "intermediate",
     "front": "What is the match expression?",
     "explanation": "match (PHP 8.0+) is a strict comparison version of switch that returns a value. No fall-through, uses strict === comparison, and throws UnhandledMatchError if no arm matches.",
-    "code": "<?php\n// match returns a value\n$status = match($code) {\n    200 => 'OK',\n    301 => 'Moved',\n    404 => 'Not Found',\n    500, 503 => 'Server Error',  // multiple values\n    default => 'Unknown',\n};\n\n// match with no subject\n$category = match(true) {\n    $age < 13 => 'child',\n    $age < 20 => 'teen',\n    $age < 65 => 'adult',\n    default => 'senior',\n};\n\n// vs switch: match uses strict comparison\nmatch(0) {\n    null => 'null',    // doesn't match (0 !== null)\n    false => 'false',  // doesn't match (0 !== false)\n    0 => 'zero',       // matches!\n};",
+    "code": "<?php\n// match returns a value\n$status = match($code) {\n    200 => 'OK',\n    301 => 'Moved',\n    404 => 'Not Found',\n    500, 503 => 'Server Error',  // multiple values\n    default => 'Unknown',\n};\n\n// match(true) for range conditions\n$category = match(true) {\n    $age < 13 => 'child',\n    $age < 20 => 'teen',\n    $age < 65 => 'adult',\n    default => 'senior',\n};\n\n// vs switch: match uses strict comparison\nmatch(0) {\n    null => 'null',    // doesn't match (0 !== null)\n    false => 'false',  // doesn't match (0 !== false)\n    0 => 'zero',       // matches!\n};",
     "tags": [
       "match",
       "php8",
@@ -186,7 +186,7 @@
     "difficulty": "beginner",
     "front": "What does the null safe operator ?-> do?",
     "explanation": "The null safe operator ?-> (PHP 8.0+) short-circuits to null if the left side is null, similar to JavaScript's optional chaining. It prevents 'method on null' errors and chains gracefully.",
-    "code": "<?php\n// Without null safe (verbose)\n$city = null;\nif ($user !== null) {\n    $address = $user->getAddress();\n    if ($address !== null) {\n        $city = $address->getCity();\n    }\n}\n\n// With null safe operator\n$city = $user?->getAddress()?->getCity();\n\n// Chaining\n$length = $user?->getName()?->length;\n\n// With null coalescing\n$city = $user?->getAddress()?->getCity() ?? 'Unknown';",
+    "code": "<?php\n// Without null safe (verbose)\n$city = null;\nif ($user !== null) {\n    $address = $user->getAddress();\n    if ($address !== null) {\n        $city = $address->getCity();\n    }\n}\n\n// With null safe operator\n$city = $user?->getAddress()?->getCity();\n\n// Strings aren't objects — use functions\n$length = strlen($user?->getName() ?? '');\n\n// With null coalescing\n$city = $user?->getAddress()?->getCity() ?? 'Unknown';",
     "tags": [
       "null-safe",
       "php8",
@@ -198,7 +198,7 @@
       "options": [
         "method doesn't exist",
         "$obj is null",
-        "method returns void",
+        "method throws an exception",
         "Always"
       ],
       "answer": 1

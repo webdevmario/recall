@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import Header from './Header.jsx';
 import Sidebar from './Sidebar.jsx';
 import CardStack from './CardStack.jsx';
@@ -7,6 +7,8 @@ import Bookmarks from './Bookmarks.jsx';
 import Notes from './Notes.jsx';
 import Settings from './Settings.jsx';
 import { useSpacedRepetition } from '../hooks/useSpacedRepetition.js';
+import { useLocalStorage } from '../hooks/useLocalStorage.js';
+import { getCategories, getCategoryCounts } from '../utils/helpers.js';
 
 import javascriptCards from '../data/javascript.json';
 import pythonCards from '../data/python.json';
@@ -20,84 +22,79 @@ const ALL_CARDS = {
   go: goCards,
 };
 
-export default function App() {
-  const [mode, setMode] = useState('flashcard');
-  const [language, setLanguage] = useState('javascript');
-  const [activeCategory, setActiveCategory] = useState(null);
-  const [bookmarks, setBookmarks] = useState([]);
-  const [notes, setNotes] = useState([]);
+const MODES = ['flashcard', 'quiz', 'bookmarks', 'notes', 'settings'];
 
-  const currentCards = ALL_CARDS[language] || [];
-  // Flatten all cards for spaced repetition tracking
-  const allCards = useMemo(
-    () => Object.values(ALL_CARDS).flat(),
-    []
+export default function App() {
+  const [prefs, setPrefs] = useLocalStorage('prefs', {});
+  const mode = MODES.includes(prefs.mode) ? prefs.mode : 'flashcard';
+  const language = ALL_CARDS[prefs.language] ? prefs.language : 'javascript';
+  const deck = prefs.deck === 'all' ? 'all' : 'due';
+  const currentCards = ALL_CARDS[language];
+  const activeCategory = getCategories(currentCards).includes(prefs.category)
+    ? prefs.category
+    : null;
+
+  const setPref = useCallback(
+    (key, value) => setPrefs((p) => ({ ...p, [key]: value })),
+    [setPrefs]
   );
 
-  const { rateCard, getCardState, getDueCards, getStats, resetAll } =
-    useSpacedRepetition(allCards);
+  const [bookmarks, setBookmarks] = useLocalStorage('bookmarks', []);
+  const [notes, setNotes] = useLocalStorage('notes', []);
 
-  const filteredCards = useMemo(() => {
-    let cards = currentCards;
-    if (activeCategory) {
-      cards = cards.filter((c) => c.category === activeCategory);
-    }
-    return cards;
-  }, [currentCards, activeCategory]);
+  const { cardStates, rateCard, getCardState, getDueCards, getStats, resetAll } =
+    useSpacedRepetition();
 
-  const stats = getStats();
+  const categoryCards = useMemo(
+    () =>
+      activeCategory
+        ? currentCards.filter((c) => c.category === activeCategory)
+        : currentCards,
+    [currentCards, activeCategory]
+  );
 
-  // Reset category when language changes
-  const handleLanguageChange = useCallback((lang) => {
-    setLanguage(lang);
-    setActiveCategory(null);
-  }, []);
+  // In "due" mode the deck shrinks as cards are rated, so it depends on cardStates.
+  const deckCards = useMemo(
+    () => (deck === 'due' ? getDueCards(categoryCards) : categoryCards),
+    [deck, categoryCards, getDueCards]
+  );
 
-  // Bookmark handlers
-  const addBookmark = useCallback((bm) => {
-    setBookmarks((prev) => [bm, ...prev]);
-  }, []);
+  const stats = getStats(currentCards);
+  const categoryStats = getStats(categoryCards);
+  const totalTracked = Object.keys(cardStates).length;
 
-  const removeBookmark = useCallback((id) => {
-    setBookmarks((prev) => prev.filter((b) => b.id !== id));
-  }, []);
+  const handleLanguageChange = useCallback(
+    (lang) => setPrefs((p) => ({ ...p, language: lang, category: null })),
+    [setPrefs]
+  );
 
-  // Note handlers
-  const addNote = useCallback((note) => {
-    setNotes((prev) => [note, ...prev]);
-  }, []);
+  const addBookmark = useCallback((bm) => setBookmarks((prev) => [bm, ...prev]), [setBookmarks]);
+  const removeBookmark = useCallback(
+    (id) => setBookmarks((prev) => prev.filter((b) => b.id !== id)),
+    [setBookmarks]
+  );
 
-  const removeNote = useCallback((id) => {
-    setNotes((prev) => prev.filter((n) => n.id !== id));
-  }, []);
-
-  const updateNote = useCallback((id, updates) => {
-    setNotes((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, ...updates } : n))
-    );
-  }, []);
-
-  // Settings handlers
-  const clearProgress = useCallback(() => {
-    resetAll();
-  }, [resetAll]);
-
-  const clearBookmarks = useCallback(() => {
-    setBookmarks([]);
-  }, []);
-
-  const clearNotes = useCallback(() => {
-    setNotes([]);
-  }, []);
+  const addNote = useCallback((note) => setNotes((prev) => [note, ...prev]), [setNotes]);
+  const removeNote = useCallback(
+    (id) => setNotes((prev) => prev.filter((n) => n.id !== id)),
+    [setNotes]
+  );
+  const updateNote = useCallback(
+    (id, updates) =>
+      setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, ...updates } : n))),
+    [setNotes]
+  );
 
   const showSidebar = mode === 'flashcard' || mode === 'quiz';
+  const categories = getCategories(currentCards);
+  const counts = getCategoryCounts(currentCards);
 
   return (
     <div className={`app-layout ${!showSidebar ? 'app-layout-full' : ''}`}>
       <div className="app-header">
         <Header
           mode={mode}
-          onModeChange={setMode}
+          onModeChange={(m) => setPref('mode', m)}
           language={language}
           onLanguageChange={handleLanguageChange}
           stats={stats}
@@ -106,22 +103,48 @@ export default function App() {
 
       {showSidebar && (
         <Sidebar
-          cards={currentCards}
+          categories={categories}
+          counts={counts}
+          total={currentCards.length}
           activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
+          onCategoryChange={(c) => setPref('category', c)}
           stats={stats}
         />
       )}
 
       <main className="main-content">
+        {showSidebar && (
+          <div className="mobile-filter">
+            <select
+              className="language-select mobile-category-select"
+              value={activeCategory || ''}
+              onChange={(e) => setPref('category', e.target.value || null)}
+              aria-label="Category"
+            >
+              <option value="">All categories ({currentCards.length})</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c} ({counts[c]})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         {mode === 'flashcard' && (
           <CardStack
-            cards={filteredCards}
+            key={`${language}|${activeCategory}|${deck}`}
+            cards={deckCards}
+            deck={deck}
+            onDeckChange={(d) => setPref('deck', d)}
+            dueCount={categoryStats.due}
+            totalCount={categoryCards.length}
             onRate={rateCard}
             getCardState={getCardState}
           />
         )}
-        {mode === 'quiz' && <Quiz cards={filteredCards} />}
+        {mode === 'quiz' && (
+          <Quiz key={`${language}|${activeCategory}`} cards={categoryCards} />
+        )}
         {mode === 'bookmarks' && (
           <Bookmarks
             bookmarks={bookmarks}
@@ -141,10 +164,11 @@ export default function App() {
         )}
         {mode === 'settings' && (
           <Settings
-            onClearProgress={clearProgress}
-            onClearBookmarks={clearBookmarks}
-            onClearNotes={clearNotes}
-            stats={stats}
+            onClearProgress={resetAll}
+            onClearBookmarks={() => setBookmarks([])}
+            onClearNotes={() => setNotes([])}
+            totalCards={Object.values(ALL_CARDS).flat().length}
+            reviewedCards={totalTracked}
           />
         )}
       </main>
