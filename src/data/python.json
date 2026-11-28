@@ -77,6 +77,32 @@
     }
   },
   {
+    "id": "py-type-01",
+    "language": "python",
+    "category": "Variables & Types",
+    "topic": "Type Hints",
+    "difficulty": "intermediate",
+    "front": "What do type hints do in Python, and what don't they do?",
+    "explanation": "Type hints annotate parameters, return values and variables. Python does not enforce them at runtime; tools like mypy, pyright and your editor check them. Modern syntax uses built-in generics such as list[int] (3.9+) and the | operator for unions such as str | None (3.10+).",
+    "code": "def greet(name: str, times: int = 1) -> str:\n    return ' '.join([f'Hi {name}'] * times)\n\ndef find(users: dict[int, str], uid: int) -> str | None:\n    return users.get(uid)\n\nscores: list[float] = [9.5, 8.0]\n\nfrom typing import Callable, TypedDict\n\nclass User(TypedDict):\n    id: int\n    name: str\n\nHandler = Callable[[str], None]  # type alias\n\ngreet(42)  # 'Hi 42' at runtime; mypy reports an error",
+    "tags": [
+      "type-hints",
+      "typing",
+      "mypy",
+      "annotations"
+    ],
+    "quiz": {
+      "question": "At runtime, what happens if you pass an int to a parameter annotated str?",
+      "options": [
+        "A TypeError is raised",
+        "The int is converted to str",
+        "Nothing: hints aren't enforced",
+        "A warning is printed"
+      ],
+      "answer": 2
+    }
+  },
+  {
     "id": "py-func-01",
     "language": "python",
     "category": "Functions",
@@ -180,6 +206,58 @@
     }
   },
   {
+    "id": "py-func-05",
+    "language": "python",
+    "category": "Functions",
+    "topic": "Mutable Default Arguments",
+    "difficulty": "intermediate",
+    "front": "Why is `def f(items=[])` a bug?",
+    "explanation": "Default values are evaluated once, when the def statement runs, not on every call. A mutable default (list, dict, set) is shared by every call that doesn't pass that argument, so changes leak between calls. Use None as the sentinel and create the object inside the function.",
+    "code": "def add_item(item, items=[]):\n    items.append(item)\n    return items\n\nadd_item('a')  # ['a']\nadd_item('b')  # ['a', 'b']  same list as before!\n\n# Fix: use None as the sentinel\ndef add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items\n\nadd_item('a')  # ['a']\nadd_item('b')  # ['b']",
+    "tags": [
+      "functions",
+      "defaults",
+      "gotchas",
+      "mutability"
+    ],
+    "quiz": {
+      "question": "When are default argument values evaluated?",
+      "options": [
+        "On every call",
+        "Once, when the def statement runs",
+        "Only when the argument is missing",
+        "When the caller's module is imported"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-func-06",
+    "language": "python",
+    "category": "Functions",
+    "topic": "*args, **kwargs & Keyword-Only Params",
+    "difficulty": "intermediate",
+    "front": "What do *args, **kwargs, a bare *, and / do in a function signature?",
+    "explanation": "*args collects extra positional arguments into a tuple; **kwargs collects extra keyword arguments into a dict. Parameters after * (or after *args) are keyword-only, and parameters before / are positional-only (3.8+). The same * and ** unpack sequences and dicts at the call site.",
+    "code": "def log(level, *args, sep=' ', **kwargs):\n    print(level, sep.join(map(str, args)), kwargs)\n\nlog('INFO', 'user', 42, sep='-', id=7)\n# INFO user-42 {'id': 7}\n\n# Positional-only (before /) and keyword-only (after *)\ndef connect(host, /, port=5432, *, timeout=10):\n    return host, port, timeout\n\nconnect('db', 5433, timeout=5)  # ('db', 5433, 5)\n# connect(host='db')            # TypeError: host is positional-only\n# connect('db', 5433, 5)        # TypeError: timeout is keyword-only\n\n# Unpacking at the call site\nargs = ['db', 5433]\nopts = {'timeout': 3}\nconnect(*args, **opts)  # ('db', 5433, 3)",
+    "tags": [
+      "functions",
+      "args",
+      "kwargs",
+      "parameters"
+    ],
+    "quiz": {
+      "question": "Inside a function, **kwargs is a...",
+      "options": [
+        "list",
+        "tuple",
+        "dict",
+        "set"
+      ],
+      "answer": 2
+    }
+  },
+  {
     "id": "py-class-01",
     "language": "python",
     "category": "Classes",
@@ -229,6 +307,31 @@
         "() calling"
       ],
       "answer": 0
+    }
+  },
+  {
+    "id": "py-class-03",
+    "language": "python",
+    "category": "Classes",
+    "topic": "Dataclasses",
+    "difficulty": "intermediate",
+    "front": "What does @dataclass generate for you?",
+    "explanation": "@dataclass reads the class's annotated fields and generates __init__, __repr__ and __eq__. Options add more: frozen=True makes instances immutable (and hashable), order=True adds <, >, <= and >=, and slots=True (3.10+) saves memory. Use field(default_factory=list) for mutable defaults.",
+    "code": "from dataclasses import dataclass, field\n\n@dataclass\nclass Point:\n    x: float\n    y: float = 0.0\n\np = Point(1.5)\np                     # Point(x=1.5, y=0.0)\np == Point(1.5, 0.0)  # True\n\n@dataclass(frozen=True)\nclass Color:\n    r: int\n    g: int\n    b: int\n\nred = Color(255, 0, 0)\n# red.r = 0  # FrozenInstanceError\n\n@dataclass\nclass Cart:\n    items: list[str] = field(default_factory=list)  # not = []",
+    "tags": [
+      "dataclasses",
+      "classes",
+      "boilerplate"
+    ],
+    "quiz": {
+      "question": "Which method does a plain @dataclass NOT generate?",
+      "options": [
+        "__init__",
+        "__repr__",
+        "__eq__",
+        "__lt__"
+      ],
+      "answer": 3
     }
   },
   {
@@ -308,6 +411,57 @@
     }
   },
   {
+    "id": "py-data-03",
+    "language": "python",
+    "category": "Data Structures",
+    "topic": "Sets",
+    "difficulty": "beginner",
+    "front": "When should you use a set, and what operations does it support?",
+    "explanation": "A set is an unordered collection of unique, hashable items with O(1) average membership tests. Use it to deduplicate, to check membership fast, and for set math: union |, intersection &, difference - and symmetric difference ^. {} is an empty dict, so use set() for an empty set. frozenset is the immutable, hashable version.",
+    "code": "tags = {'python', 'web', 'python'}\ntags           # {'python', 'web'} (order not guaranteed)\n'web' in tags  # True, O(1) on average\n\na = {1, 2, 3}\nb = {2, 3, 4}\na | b  # {1, 2, 3, 4}  union\na & b  # {2, 3}        intersection\na - b  # {1}           difference\na ^ b  # {1, 4}        symmetric difference\n\nempty = set()  # {} would be an empty dict\n\n# Dedupe but keep order: dicts remember insertion order\nlist(dict.fromkeys([3, 1, 3, 2]))  # [3, 1, 2]",
+    "tags": [
+      "sets",
+      "data-structures",
+      "deduplication"
+    ],
+    "quiz": {
+      "question": "What does {} create?",
+      "options": [
+        "An empty set",
+        "An empty dict",
+        "An empty tuple",
+        "A SyntaxError"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-data-04",
+    "language": "python",
+    "category": "Data Structures",
+    "topic": "Counter, defaultdict & deque",
+    "difficulty": "intermediate",
+    "front": "What are Counter, defaultdict and deque from collections for?",
+    "explanation": "Counter counts hashable items and has most_common(). defaultdict calls a factory for missing keys, so grouping needs no if-checks. deque is a double-ended queue with O(1) appends and pops at both ends (list.pop(0) is O(n)); with maxlen it becomes a rolling buffer.",
+    "code": "from collections import Counter, defaultdict, deque\n\nwords = 'the cat sat on the mat'.split()\ncounts = Counter(words)\ncounts['the']          # 2\ncounts.most_common(1)  # [('the', 2)]\n\nby_letter = defaultdict(list)\nfor w in words:\n    by_letter[w[0]].append(w)\nby_letter['t']  # ['the', 'the']\n\nrecent = deque(maxlen=3)\nfor n in range(5):\n    recent.append(n)\nrecent                # deque([2, 3, 4], maxlen=3)\nrecent.appendleft(9)  # deque([9, 2, 3], maxlen=3)",
+    "tags": [
+      "collections",
+      "Counter",
+      "defaultdict",
+      "deque"
+    ],
+    "quiz": {
+      "question": "Which structure gives O(1) pops from both ends?",
+      "options": [
+        "list",
+        "tuple",
+        "deque",
+        "Counter"
+      ],
+      "answer": 2
+    }
+  },
+  {
     "id": "py-iter-01",
     "language": "python",
     "category": "Iteration",
@@ -329,6 +483,32 @@
         "Lazily, on demand",
         "In reverse",
         "Randomly"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-iter-02",
+    "language": "python",
+    "category": "Iteration",
+    "topic": "enumerate, zip & sorted",
+    "difficulty": "beginner",
+    "front": "How do you loop with an index, loop over two lists together, and sort by a key?",
+    "explanation": "enumerate() yields (index, item) pairs, so you never need range(len(x)). zip() pairs items from several iterables and stops at the shortest one (pass strict=True in 3.10+ to require equal lengths). sorted() returns a new list and takes key= and reverse=; list.sort() sorts in place.",
+    "code": "fruits = ['apple', 'banana', 'cherry']\nfor i, fruit in enumerate(fruits, start=1):\n    print(i, fruit)  # 1 apple / 2 banana / 3 cherry\n\nnames = ['Ada', 'Bob']\nages = [36, 41]\nfor name, age in zip(names, ages):\n    print(f'{name} is {age}')\n\ndict(zip(names, ages))  # {'Ada': 36, 'Bob': 41}\n\nusers = [{'name': 'Bob', 'age': 41}, {'name': 'Ada', 'age': 36}]\nsorted(users, key=lambda u: u['age'])  # Ada first\nsorted(fruits, key=len, reverse=True)  # ['banana', 'cherry', 'apple']",
+    "tags": [
+      "enumerate",
+      "zip",
+      "sorted",
+      "loops"
+    ],
+    "quiz": {
+      "question": "zip(['a', 'b', 'c'], [1, 2]) produces how many pairs?",
+      "options": [
+        "3, padding with None",
+        "2",
+        "It raises ValueError",
+        "1"
       ],
       "answer": 1
     }
@@ -381,6 +561,108 @@
         "Cleanup even on exceptions",
         "Type safety",
         "Thread safety"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-scope-01",
+    "language": "python",
+    "category": "Scope & Closures",
+    "topic": "LEGB, global & nonlocal",
+    "difficulty": "intermediate",
+    "front": "How does Python resolve a name, and when do you need global or nonlocal?",
+    "explanation": "Names are looked up Local, then Enclosing, then Global, then Built-in (LEGB). Assigning to a name anywhere in a function makes it local for the whole function body, so reading it before the assignment raises UnboundLocalError. Use nonlocal to rebind a variable of an enclosing function and global to rebind a module-level one. Reading outer names needs neither.",
+    "code": "count = 0\n\ndef broken():\n    count += 1  # UnboundLocalError: count is local here\n\ndef increment():\n    global count  # rebind the module-level count\n    count += 1\n\ndef make_counter():\n    n = 0\n    def tick():\n        nonlocal n  # rebind the enclosing function's n\n        n += 1\n        return n\n    return tick\n\ntick = make_counter()\ntick()  # 1\ntick()  # 2",
+    "tags": [
+      "scope",
+      "closures",
+      "global",
+      "nonlocal"
+    ],
+    "quiz": {
+      "question": "To rebind a variable that belongs to an enclosing (non-global) function, use...",
+      "options": [
+        "global",
+        "static",
+        "nonlocal",
+        "outer"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "py-modern-01",
+    "language": "python",
+    "category": "Modern Python",
+    "topic": "Structural Pattern Matching",
+    "difficulty": "intermediate",
+    "front": "How does match/case (3.10+) differ from a chain of if/elif?",
+    "explanation": "match compares a subject against patterns that can also destructure it: literals, sequences, mappings, class patterns and captures, with | for alternatives and if guards. The first matching case wins and _ is the wildcard. A bare name like `case x:` captures anything, so match constants with dotted names (Color.RED) or literals.",
+    "code": "def handle(command):\n    match command.split():\n        case ['quit' | 'exit']:\n            return 'bye'\n        case ['go', direction]:\n            return f'going {direction}'\n        case ['take', *items] if items:\n            return 'taking ' + ', '.join(items)\n        case _:\n            return 'unknown'\n\nhandle('go north')       # 'going north'\nhandle('take key lamp')  # 'taking key, lamp'\n\nmatch {'type': 'click', 'x': 10, 'y': 20}:\n    case {'type': 'click', 'x': x, 'y': y}:\n        print(x, y)  # 10 20",
+    "tags": [
+      "match",
+      "pattern-matching",
+      "python310"
+    ],
+    "quiz": {
+      "question": "What does a bare name pattern like `case x:` do?",
+      "options": [
+        "Compares the subject to the variable x",
+        "Matches anything and binds it to x",
+        "Raises SyntaxError",
+        "Matches only None"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "py-modern-02",
+    "language": "python",
+    "category": "Modern Python",
+    "topic": "Walrus Operator :=",
+    "difficulty": "beginner",
+    "front": "What does the walrus operator := do?",
+    "explanation": "An assignment expression (3.8+): it assigns a value and returns it in the same expression. It's handy in if conditions, while loops and comprehensions to avoid computing something twice. Wrap it in parentheses in most places where a plain = would be ambiguous.",
+    "code": "import re\n\n# Assign and test in one step\nif (m := re.search(r'\\d+', 'order 66')):\n    print(m.group())  # 66\n\n# Loop until a sentinel value\nlines = iter(['a', 'b', '', 'c'])\nwhile (line := next(lines)) != '':\n    print(line)  # a, then b\n\n# Reuse a computed value in a comprehension\nvalues = [1, 4, 9, 16]\n[r for v in values if (r := v ** 0.5) > 2]  # [3.0, 4.0]",
+    "tags": [
+      "walrus",
+      "assignment-expression",
+      "python38"
+    ],
+    "quiz": {
+      "question": "`(n := len(items))` is called...",
+      "options": [
+        "An assignment expression",
+        "A type annotation",
+        "A slice",
+        "A lambda"
+      ],
+      "answer": 0
+    }
+  },
+  {
+    "id": "py-async-01",
+    "language": "python",
+    "category": "Concurrency",
+    "topic": "async / await with asyncio",
+    "difficulty": "advanced",
+    "front": "How do async and await work in Python?",
+    "explanation": "async def defines a coroutine function; calling it returns a coroutine object that does nothing until it is awaited or scheduled. await pauses the coroutine until the awaited thing finishes, letting the event loop run other tasks meanwhile. asyncio.gather runs coroutines concurrently. This is single-threaded concurrency for I/O-bound work, not parallelism for CPU-bound work.",
+    "code": "import asyncio\nimport time\n\nasync def fetch(name, delay):\n    await asyncio.sleep(delay)  # stands in for network I/O\n    return f'{name} done'\n\nasync def main():\n    start = time.perf_counter()\n    results = await asyncio.gather(\n        fetch('a', 1),\n        fetch('b', 1),\n        fetch('c', 1),\n    )\n    print(results)  # ['a done', 'b done', 'c done']\n    print(f'{time.perf_counter() - start:.1f}s')  # 1.0s, not 3s\n\nasyncio.run(main())",
+    "tags": [
+      "async",
+      "await",
+      "asyncio",
+      "concurrency"
+    ],
+    "quiz": {
+      "question": "asyncio is best suited for...",
+      "options": [
+        "CPU-heavy number crunching",
+        "I/O-bound work like network calls",
+        "Using multiple CPU cores",
+        "Speeding up C extensions"
       ],
       "answer": 1
     }

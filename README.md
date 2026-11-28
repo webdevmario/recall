@@ -8,7 +8,7 @@ A flashcard-style reference app for programming concepts. Built to make reviewin
 - **Quiz Mode** — Multiple choice with shuffled answers (keys 1–4 or A–D)
 - **Spaced Repetition** — SM-2 algorithm with a **Due** deck (what's due now) and an **All** deck (browse everything)
 - **Saved locally** — Progress, bookmarks, notes and your last language/mode persist in localStorage
-- **Multi-Language** — JavaScript (55 cards), Python (15), PHP (9), Go (9) — with room to grow
+- **Multi-Language** — JavaScript (55 cards), Python (26), PHP (19), Go (22) — with room to grow
 - **Syntax Highlighting** — Accurate, beautiful code rendering via Highlight.js (Tokyo Night theme)
 - **Bookmarks** — Save links to docs, articles, and tutorials with personal notes per language
 - **Personal Notes** — Add your own study notes, observations, and things to rehearse
@@ -45,9 +45,9 @@ recall/
 │   │   └── Settings.jsx     # Data management and reset controls
 │   ├── data/
 │   │   ├── javascript.json  # 55 cards across 15 categories
-│   │   ├── python.json      # 15 cards
-│   │   ├── php.json         # 9 cards
-│   │   └── go.json          # 9 cards
+│   │   ├── python.json      # 26 cards
+│   │   ├── php.json         # 19 cards
+│   │   └── go.json          # 22 cards
 │   ├── hooks/
 │   │   └── useSpacedRepetition.js  # SM-2 algorithm
 │   ├── styles/
