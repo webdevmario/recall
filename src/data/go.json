@@ -52,6 +52,32 @@
     }
   },
   {
+    "id": "go-var-03",
+    "language": "go",
+    "category": "Variables & Types",
+    "topic": "Pointers",
+    "difficulty": "beginner",
+    "front": "How do pointers work in Go, and when do you use them?",
+    "explanation": "&x takes the address of x and *p reads or writes the value p points to. Go passes everything by value, so pass a pointer when a function must modify the caller's data or to avoid copying a large struct. There's no pointer arithmetic, field access through a pointer dereferences automatically, and a pointer's zero value is nil.",
+    "code": "type User struct{ Name string }\n\nfunc double(n *int) {\n    *n *= 2 // modifies the caller's variable\n}\n\nfunc main() {\n    x := 10\n    p := &x         // p is a *int pointing at x\n    fmt.Println(*p) // 10 (dereference)\n\n    double(&x)\n    fmt.Println(x) // 20\n\n    u := &User{Name: \"Ada\"}\n    u.Name = \"Grace\" // same as (*u).Name = \"Grace\"\n\n    var q *int\n    fmt.Println(q == nil) // true; *q would panic\n\n    n := new(int)   // pointer to a zero-valued int\n    fmt.Println(*n) // 0\n}",
+    "tags": [
+      "pointers",
+      "references",
+      "nil",
+      "new"
+    ],
+    "quiz": {
+      "question": "Go passes function arguments...",
+      "options": [
+        "By reference",
+        "By value (a pointer is a value too)",
+        "By reference for structs only",
+        "By name"
+      ],
+      "answer": 1
+    }
+  },
+  {
     "id": "go-func-01",
     "language": "go",
     "category": "Functions",
@@ -78,6 +104,32 @@
     }
   },
   {
+    "id": "go-func-02",
+    "language": "go",
+    "category": "Functions",
+    "topic": "defer, panic & recover",
+    "difficulty": "intermediate",
+    "front": "How do defer, panic and recover work together?",
+    "explanation": "defer schedules a call to run when the surrounding function returns, in last-in-first-out order; its arguments are evaluated immediately. panic stops normal execution and unwinds the stack, running deferred calls on the way. Calling recover() inside a deferred function stops the panic and returns its value. Use errors for expected failures and keep panic for bugs.",
+    "code": "func safeDivide(a, b int) (result int, err error) {\n    defer func() {\n        if r := recover(); r != nil {\n            err = fmt.Errorf(\"recovered: %v\", r) // set the named return\n        }\n    }()\n    return a / b, nil // panics when b == 0\n}\n\nfunc main() {\n    for i := 1; i <= 3; i++ {\n        defer fmt.Println(\"deferred\", i) // prints 3, 2, 1 at the end\n    }\n\n    fmt.Println(safeDivide(10, 0))\n    // 0 recovered: runtime error: integer divide by zero\n}",
+    "tags": [
+      "defer",
+      "panic",
+      "recover",
+      "errors"
+    ],
+    "quiz": {
+      "question": "Defers registered in the order A, B, C run in which order?",
+      "options": [
+        "A, B, C",
+        "C, B, A",
+        "Random order",
+        "Only C runs"
+      ],
+      "answer": 1
+    }
+  },
+  {
     "id": "go-err-01",
     "language": "go",
     "category": "Error Handling",
@@ -99,6 +151,32 @@
         "Exceptions",
         "Explicit error returns",
         "Panic/recover only"
+      ],
+      "answer": 2
+    }
+  },
+  {
+    "id": "go-err-02",
+    "language": "go",
+    "category": "Error Handling",
+    "topic": "Wrapping: %w, errors.Is & errors.As",
+    "difficulty": "intermediate",
+    "front": "How do you add context to an error without losing the original?",
+    "explanation": "Wrap errors with fmt.Errorf and the %w verb to add context while keeping the original error in the chain. errors.Is reports whether any error in the chain matches a target (typically a sentinel like ErrNotFound), and errors.As finds the first error of a given type and assigns it. Don't compare wrapped errors with ==.",
+    "code": "var ErrNotFound = errors.New(\"not found\") // sentinel error\n\ntype ValidationError struct{ Field string }\n\nfunc (e *ValidationError) Error() string { return \"invalid \" + e.Field }\n\nfunc findUser(id int) error {\n    if id < 0 {\n        return &ValidationError{Field: \"id\"}\n    }\n    return fmt.Errorf(\"findUser %d: %w\", id, ErrNotFound) // wrap with context\n}\n\nfunc main() {\n    err := findUser(42)\n    fmt.Println(err)                         // findUser 42: not found\n    fmt.Println(err == ErrNotFound)          // false\n    fmt.Println(errors.Is(err, ErrNotFound)) // true: checks the chain\n\n    err = findUser(-1)\n    var ve *ValidationError\n    if errors.As(err, &ve) { // finds and assigns a specific type\n        fmt.Println(\"bad field:\", ve.Field) // bad field: id\n    }\n}",
+    "tags": [
+      "errors",
+      "wrapping",
+      "errors.Is",
+      "errors.As"
+    ],
+    "quiz": {
+      "question": "Which fmt.Errorf verb wraps an error so errors.Is can find it?",
+      "options": [
+        "%v",
+        "%s",
+        "%w",
+        "%e"
       ],
       "answer": 2
     }
@@ -156,6 +234,57 @@
     }
   },
   {
+    "id": "go-struct-03",
+    "language": "go",
+    "category": "Structs & Interfaces",
+    "topic": "Value vs Pointer Receivers",
+    "difficulty": "intermediate",
+    "front": "When should a method use a value receiver vs a pointer receiver?",
+    "explanation": "A value receiver (c Counter) works on a copy; a pointer receiver (c *Counter) can modify the original and avoids copying. Go takes the address automatically when you call a pointer method on an addressable value, but interfaces are stricter: only *T has the pointer-receiver methods in its method set. If any method needs a pointer receiver, use pointer receivers for all of them.",
+    "code": "type Counter struct{ n int }\n\nfunc (c Counter) Value() int { return c.n } // value receiver: a copy\nfunc (c *Counter) Inc()      { c.n++ }      // pointer receiver: mutates\n\ntype Incrementer interface{ Inc() }\n\nfunc main() {\n    c := Counter{}\n    c.Inc() // Go calls (&c).Inc() for you\n    c.Inc()\n    fmt.Println(c.Value()) // 2\n\n    var i Incrementer = &c // OK: *Counter has Inc\n    // var j Incrementer = c // compile error: Counter lacks Inc\n    i.Inc()\n    fmt.Println(c.Value()) // 3\n}",
+    "tags": [
+      "methods",
+      "receivers",
+      "pointers",
+      "method-sets"
+    ],
+    "quiz": {
+      "question": "Inc() has a pointer receiver. Which type satisfies interface{ Inc() }?",
+      "options": [
+        "Counter only",
+        "*Counter only",
+        "Both Counter and *Counter",
+        "Neither"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-struct-04",
+    "language": "go",
+    "category": "Structs & Interfaces",
+    "topic": "Embedding",
+    "difficulty": "intermediate",
+    "front": "Go has no inheritance. How does struct embedding give you reuse?",
+    "explanation": "Embedding a type (a field with a type but no name) promotes its fields and methods to the outer struct, so Server gets Log() and satisfies any interface that Logger satisfies. It's still composition: the promoted method's receiver is the embedded Logger, not the Server. An outer field or method with the same name shadows the promoted one.",
+    "code": "type Logger struct{ Prefix string }\n\nfunc (l Logger) Log(msg string) { fmt.Println(l.Prefix + msg) }\n\ntype Server struct {\n    Logger // embedded: fields and methods are promoted\n    Addr   string\n}\n\nfunc main() {\n    s := Server{Logger: Logger{Prefix: \"[srv] \"}, Addr: \":8080\"}\n    s.Log(\"starting\")              // [srv] starting\n    fmt.Println(s.Prefix)          // promoted field: [srv]\n    s.Logger.Log(\"explicit works\") // [srv] explicit works\n}",
+    "tags": [
+      "embedding",
+      "composition",
+      "structs"
+    ],
+    "quiz": {
+      "question": "Embedding a struct in Go is closest to...",
+      "options": [
+        "Class inheritance",
+        "Composition with promoted fields and methods",
+        "Implementing an interface explicitly",
+        "A type alias"
+      ],
+      "answer": 1
+    }
+  },
+  {
     "id": "go-conc-01",
     "language": "go",
     "category": "Concurrency",
@@ -208,6 +337,84 @@
     }
   },
   {
+    "id": "go-conc-03",
+    "language": "go",
+    "category": "Concurrency",
+    "topic": "select & Timeouts",
+    "difficulty": "intermediate",
+    "front": "How do you wait on several channels at once, or give up after a timeout?",
+    "explanation": "select waits on several channel operations and runs whichever is ready first; if several are ready it picks one at random. Pair it with time.After for a timeout or ctx.Done() for cancellation. Adding a default case makes the select non-blocking.",
+    "code": "func main() {\n    results := make(chan string)\n    go func() {\n        time.Sleep(50 * time.Millisecond) // pretend work\n        results <- \"done\"\n    }()\n\n    select {\n    case r := <-results:\n        fmt.Println(r) // done\n    case <-time.After(time.Second):\n        fmt.Println(\"timeout\")\n    }\n\n    msgs := make(chan string)\n    select { // non-blocking receive\n    case m := <-msgs:\n        fmt.Println(m)\n    default:\n        fmt.Println(\"no message\") // runs immediately\n    }\n}",
+    "tags": [
+      "select",
+      "channels",
+      "timeouts",
+      "concurrency"
+    ],
+    "quiz": {
+      "question": "A select statement with a default case...",
+      "options": [
+        "Blocks until a channel is ready",
+        "Never blocks: default runs if nothing is ready",
+        "Always runs default",
+        "Panics if no channel is ready"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-conc-04",
+    "language": "go",
+    "category": "Concurrency",
+    "topic": "sync.Mutex",
+    "difficulty": "intermediate",
+    "front": "How do you protect shared data between goroutines?",
+    "explanation": "Guard shared memory with a sync.Mutex: Lock before touching the data and Unlock after (defer makes it hard to forget). Without it, concurrent map writes crash the program and counters lose updates. sync.RWMutex allows many readers or one writer. Run tests with -race to catch data races, and don't copy a struct that contains a mutex.",
+    "code": "type SafeCounter struct {\n    mu sync.Mutex\n    m  map[string]int\n}\n\nfunc (c *SafeCounter) Inc(key string) {\n    c.mu.Lock()\n    defer c.mu.Unlock()\n    c.m[key]++\n}\n\nfunc main() {\n    c := SafeCounter{m: make(map[string]int)}\n    var wg sync.WaitGroup\n    for range 1000 {\n        wg.Add(1)\n        go func() {\n            defer wg.Done()\n            c.Inc(\"hits\")\n        }()\n    }\n    wg.Wait()\n    fmt.Println(c.m[\"hits\"]) // 1000, every time\n}",
+    "tags": [
+      "mutex",
+      "sync",
+      "race-conditions",
+      "concurrency"
+    ],
+    "quiz": {
+      "question": "Which command detects data races?",
+      "options": [
+        "go vet -locks",
+        "go test -race",
+        "go build -safe",
+        "gofmt -race"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-conc-05",
+    "language": "go",
+    "category": "Concurrency",
+    "topic": "context.Context",
+    "difficulty": "advanced",
+    "front": "What is context.Context for?",
+    "explanation": "A Context carries cancellation, deadlines and request-scoped values across API boundaries and goroutines. Pass it as the first parameter (named ctx), derive children with WithCancel, WithTimeout or WithDeadline, and always call the cancel function they return. Long-running work should watch ctx.Done() and return ctx.Err().",
+    "code": "func slowQuery(ctx context.Context) (string, error) {\n    select {\n    case <-time.After(2 * time.Second): // pretend work\n        return \"rows\", nil\n    case <-ctx.Done(): // cancelled or timed out\n        return \"\", ctx.Err()\n    }\n}\n\nfunc main() {\n    ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)\n    defer cancel() // always release the context's resources\n\n    _, err := slowQuery(ctx)\n    fmt.Println(err)                                      // context deadline exceeded\n    fmt.Println(errors.Is(err, context.DeadlineExceeded)) // true\n}",
+    "tags": [
+      "context",
+      "cancellation",
+      "timeouts",
+      "concurrency"
+    ],
+    "quiz": {
+      "question": "By convention, a context.Context parameter goes...",
+      "options": [
+        "Last",
+        "First, named ctx",
+        "In a struct field",
+        "In a package-level variable"
+      ],
+      "answer": 1
+    }
+  },
+  {
     "id": "go-slice-01",
     "language": "go",
     "category": "Slices & Maps",
@@ -229,6 +436,134 @@
         "Dynamic views into arrays",
         "Linked lists",
         "Hash tables"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-slice-02",
+    "language": "go",
+    "category": "Slices & Maps",
+    "topic": "Maps",
+    "difficulty": "beginner",
+    "front": "How do maps work in Go, and what are their gotchas?",
+    "explanation": "A map is a hash table, map[K]V, with comparable keys. Reading a missing key returns the zero value, so use the comma-ok form to tell 'missing' from 'zero'. Iteration order is deliberately random; sort the keys when order matters. A nil map can be read but writing to it panics, so create maps with make or a literal. Maps aren't safe for concurrent writes.",
+    "code": "func main() {\n    ages := map[string]int{\"Ada\": 36, \"Bob\": 41}\n    ages[\"Cat\"] = 29\n\n    age, ok := ages[\"Dan\"] // comma-ok form\n    fmt.Println(age, ok)   // 0 false\n\n    delete(ages, \"Bob\")\n    fmt.Println(len(ages)) // 2\n\n    keys := make([]string, 0, len(ages))\n    for k := range ages { // order is random\n        keys = append(keys, k)\n    }\n    slices.Sort(keys)\n    fmt.Println(keys) // [Ada Cat]\n\n    var m map[string]int // nil map\n    fmt.Println(m[\"x\"])  // 0: reading is fine\n    // m[\"x\"] = 1        // panic: assignment to entry in nil map\n\n    counts := make(map[rune]int)\n    for _, r := range \"hello\" {\n        counts[r]++\n    }\n    fmt.Println(counts['l']) // 2\n}",
+    "tags": [
+      "maps",
+      "comma-ok",
+      "hash-table"
+    ],
+    "quiz": {
+      "question": "Reading a missing key from a map[string]int returns...",
+      "options": [
+        "nil",
+        "0",
+        "a panic",
+        "an error"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-flow-01",
+    "language": "go",
+    "category": "Control Flow",
+    "topic": "for Loops & range",
+    "difficulty": "beginner",
+    "front": "Go has only one loop keyword. How do you write the different kinds of loop?",
+    "explanation": "for covers the C-style loop, a while loop (condition only) and an infinite loop (for {}). range iterates over slices, arrays, strings (byte offset and rune), maps, channels, integers (1.22+) and iterator functions (1.23+). Since 1.22 each iteration gets its own loop variable. Labels let break and continue target an outer loop.",
+    "code": "func main() {\n    for i := 0; i < 3; i++ { // classic\n        fmt.Print(i, \" \") // 0 1 2\n    }\n\n    n := 1\n    for n < 100 { // \"while\"\n        n *= 2\n    }\n    fmt.Println(n) // 128\n\n    for i, v := range []string{\"a\", \"b\"} {\n        fmt.Println(i, v) // 0 a / 1 b\n    }\n    for i, r := range \"héllo\" {\n        fmt.Println(i, string(r)) // byte offsets: 0 h, 1 é, 3 l, ...\n    }\n    for i := range 3 { // range over an int (Go 1.22+)\n        fmt.Print(i) // 012\n    }\n\nouter:\n    for i := 0; i < 3; i++ {\n        for j := 0; j < 3; j++ {\n            if i*j == 2 {\n                break outer // leaves both loops\n            }\n        }\n    }\n}",
+    "tags": [
+      "loops",
+      "for",
+      "range",
+      "labels"
+    ],
+    "quiz": {
+      "question": "How do you write a while loop in Go?",
+      "options": [
+        "while cond { }",
+        "for cond { }",
+        "loop cond { }",
+        "do { } while cond"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-gen-01",
+    "language": "go",
+    "category": "Generics",
+    "topic": "Type Parameters & Constraints",
+    "difficulty": "advanced",
+    "front": "How do generics work in Go?",
+    "explanation": "Since Go 1.18, functions and types can take type parameters in square brackets. A constraint is an interface that limits which types are allowed: any, comparable, or a union such as ~int | ~float64, where ~ also admits named types with that underlying type. Type arguments are usually inferred. The standard slices, maps and cmp packages are built on generics.",
+    "code": "func Map[T, U any](items []T, fn func(T) U) []U {\n    out := make([]U, 0, len(items))\n    for _, it := range items {\n        out = append(out, fn(it))\n    }\n    return out\n}\n\ntype Number interface {\n    ~int | ~int64 | ~float64 // ~ admits e.g. type Celsius float64\n}\n\nfunc Sum[T Number](nums []T) T {\n    var total T\n    for _, n := range nums {\n        total += n\n    }\n    return total\n}\n\ntype Stack[T any] struct{ items []T }\n\nfunc (s *Stack[T]) Push(v T) { s.items = append(s.items, v) }\n\nfunc main() {\n    lengths := Map([]string{\"go\", \"rust\"}, func(s string) int { return len(s) })\n    fmt.Println(lengths)                  // [2 4]\n    fmt.Println(Sum([]float64{1.5, 2.5})) // 4\n\n    var s Stack[string]\n    s.Push(\"a\")\n    fmt.Println(len(s.items)) // 1\n}",
+    "tags": [
+      "generics",
+      "type-parameters",
+      "constraints",
+      "go118"
+    ],
+    "quiz": {
+      "question": "In a constraint, what does ~int mean?",
+      "options": [
+        "Any type except int",
+        "int or any type whose underlying type is int",
+        "A pointer to int",
+        "An approximate integer"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-mod-01",
+    "language": "go",
+    "category": "Modules & Tooling",
+    "topic": "Modules & Packages",
+    "difficulty": "beginner",
+    "front": "How are Go code and dependencies organized?",
+    "explanation": "A module is a tree of packages with a go.mod at its root that names the module path and its dependencies (go.sum records checksums). Each directory is one package. Identifiers that start with an uppercase letter are exported; lowercase ones are private to the package. go mod tidy keeps go.mod in sync with your imports.",
+    "code": "// $ go mod init github.com/ada/shop  -> creates go.mod\n// $ go get github.com/google/uuid    -> adds a dependency\n// $ go mod tidy                      -> adds missing, drops unused\n\n// go.mod:\n//   module github.com/ada/shop\n//   go 1.23\n//   require github.com/google/uuid v1.6.0\n\n// cart/cart.go\npackage cart\n\n// Total is exported: it starts with an uppercase letter.\nfunc Total(prices []float64) float64 {\n    sum := 0.0\n    for _, p := range prices {\n        sum += withTax(p)\n    }\n    return sum\n}\n\n// withTax is unexported: only code in package cart can call it.\nfunc withTax(p float64) float64 { return p * 1.08 }\n\n// main.go imports it by module path + directory:\n//   import \"github.com/ada/shop/cart\"\n//   cart.Total(prices)",
+    "tags": [
+      "modules",
+      "packages",
+      "go.mod",
+      "exported-names"
+    ],
+    "quiz": {
+      "question": "How do you make a function visible to other packages?",
+      "options": [
+        "Add the export keyword",
+        "Start its name with an uppercase letter",
+        "List it in go.mod",
+        "Mark it public"
+      ],
+      "answer": 1
+    }
+  },
+  {
+    "id": "go-test-01",
+    "language": "go",
+    "category": "Modules & Tooling",
+    "topic": "Testing with go test",
+    "difficulty": "beginner",
+    "front": "How do you write and run tests in Go?",
+    "explanation": "Tests live in _test.go files next to the code, in functions named TestXxx(t *testing.T). Table-driven tests loop over cases and use t.Run for named subtests. t.Errorf reports a failure and keeps going; t.Fatalf stops that test. No assertion library is needed. Benchmarks are BenchmarkXxx(b *testing.B).",
+    "code": "// mathx/abs.go\npackage mathx\n\nfunc Abs(n int) int {\n    if n < 0 {\n        return -n\n    }\n    return n\n}\n\n// mathx/abs_test.go\npackage mathx\n\nimport \"testing\"\n\nfunc TestAbs(t *testing.T) {\n    tests := []struct {\n        name     string\n        in, want int\n    }{\n        {\"positive\", 3, 3},\n        {\"negative\", -3, 3},\n        {\"zero\", 0, 0},\n    }\n    for _, tt := range tests {\n        t.Run(tt.name, func(t *testing.T) {\n            if got := Abs(tt.in); got != tt.want {\n                t.Errorf(\"Abs(%d) = %d, want %d\", tt.in, got, tt.want)\n            }\n        })\n    }\n}\n\n// $ go test ./...               run every package's tests\n// $ go test -run TestAbs/zero -v\n// $ go test -race -cover ./...",
+    "tags": [
+      "testing",
+      "go-test",
+      "table-driven"
+    ],
+    "quiz": {
+      "question": "A Go test function must be...",
+      "options": [
+        "Named test_xxx",
+        "Named TestXxx in a _test.go file",
+        "Annotated with @Test",
+        "Registered in go.mod"
       ],
       "answer": 1
     }

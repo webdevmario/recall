@@ -1,6 +1,6 @@
 # Recall
 
-Flashcard app for programming concepts (JavaScript 55 cards, Python 15, PHP 9, Go 9) with SM-2
+Flashcard app for programming concepts (JavaScript 55 cards, Python 26, PHP 19, Go 22) with SM-2
 spaced repetition, a quiz mode, bookmarks and notes. React 18 + Vite 5, no backend, no tests.
 
 ## Run and deploy
@@ -31,7 +31,10 @@ spaced repetition, a quiz mode, bookmarks and notes. React 18 + Vite 5, no backe
 
 ## Gotchas
 
-- Go and some JS snippets are fragments (bare expressions with `// result` comments), not
+- New Python cards were run on Python 3.12 (`uv python find 3.12`) and the new Go cards
+  compile and pass `go vet` as written. PHP isn't installed on the Mac mini, so PHP cards are
+  checked against the docs only.
+- Older Go and some JS snippets are fragments (bare expressions with `// result` comments), not
   compilable programs. That's intentional for a reference card, but anything claiming to run should.
 - The built-in browser pane blocks sub-resources from the tailnet host; verify the served build at
   http://127.0.0.1:5560 instead.
@@ -40,14 +43,14 @@ spaced repetition, a quiz mode, bookmarks and notes. React 18 + Vite 5, no backe
 
 Priority order. Last updated 2026-11-28.
 
-1. **Waiting on Mario: pick improvements** (proposed 2026-11-28, nothing started):
+1. **Waiting on Mario: pick improvements** (proposed 2026-11-28):
    - Re-show "Hard" cards later in the same session (right now Hard = 12h and the card leaves the deck).
-   - Fill the thin decks: Python (type hints, dataclasses, asyncio, LEGB scope, mutable default args,
-     match, walrus), PHP (strict_types, namespaces/Composer, PDO, `??`, late static binding, generators),
-     Go (maps, pointers, generics, modules, context, Mutex, panic/recover, testing).
+   - ~~Fill the thin decks~~: done 2026-11-28 on branch `fill-decks` (+11 Python, +10 PHP, +13 Go).
    - Export/import progress + notes as JSON (localStorage is per device, so this is the only backup).
    - Search cards by keyword/tag.
    - TypeScript deck.
-2. Content review leftovers (2026-11-28 fact-check fixed ~60 issues; these were judged optional):
+2. Possible next cards: Python (itertools, typing.Protocol, logging, pathlib), PHP (readonly
+   classes 8.2, first-class callables `strlen(...)`, attributes), Go (iterators 1.23, embed, slog).
+3. Content review leftovers (2026-11-28 fact-check fixed ~60 issues; these were judged optional):
    JS cards js-misc-03 is still a grab-bag snippet; Go snippets mix package-level and statement code.
-3. No tests or lint. If the app grows, add Vitest for `calculateNext`/`getDueCards` first.
+4. No tests or lint. If the app grows, add Vitest for `calculateNext`/`getDueCards` first.
