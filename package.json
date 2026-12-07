@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "vite build && mkdir -p ~/Sites/recall && rsync -a --delete dist/ ~/Sites/recall/"
+    "deploy": "vite build && deploy-static recall"
   },
   "dependencies": {
     "highlight.js": "^11.9.0",

@@ -7,12 +7,16 @@ spaced repetition, a quiz mode, bookmarks and notes. React 18 + Vite 5, no backe
 
 - Dev: `npm run dev` (port 5173).
 - Hosted on the Mac mini (`shady-mac-mini`): https://shady-mac-mini.taila545c3.ts.net:8449 (tailnet only).
-  - `npm run deploy` builds and rsyncs `dist/` to `~/Sites/recall/`. Hard-reload after; the bundle
-    name (`assets/index-<hash>.js`) changes on every build, so check it to confirm the new build is live.
-  - LaunchAgent `com.webdevmario.recall` (copy in `deploy/`, installed in `~/Library/LaunchAgents/`)
-    runs `python3 -m http.server 5560 --bind 127.0.0.1` on `~/Sites/recall`. Same pattern as Word Quest.
+  - Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; its tools
+    are on PATH in `~/.local/bin`). Moved onto it 2026-12-07.
+  - `npm run deploy` builds and runs `deploy-static recall`, which copies `dist/` to `~/Sites/recall/`
+    and prints the bundle name. Hard-reload after; compare that bundle name (`assets/index-<hash>.js`)
+    with `curl -s http://127.0.0.1:5560/`.
+  - LaunchAgent `com.webdevmario.recall` (template in `scripts/launchd/`) runs devkit's `serve-spa` on
+    127.0.0.1:5560 for `~/Sites/recall`. Install or reinstall after changing the template:
+    `install-agent com.webdevmario.recall`.
   - `tailscale serve --bg --https=8449 http://127.0.0.1:5560` adds HTTPS on the tailnet.
-  - Logs: `~/Library/Logs/recall.log`.
+  - Logs: `~/Library/Logs/recall/serve.log`.
 - Springboard tile: Learning category in `~/Documents/development/projects/springboard/public/apps.json`.
 
 ## How it works
