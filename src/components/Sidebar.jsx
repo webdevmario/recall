@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 export default function Sidebar({ categories, counts, total, activeCategory, onCategoryChange, stats }) {
   const progressPct = stats.total > 0 ? Math.round((stats.reviewed / stats.total) * 100) : 0;
 
@@ -10,14 +10,16 @@ export default function Sidebar({ categories, counts, total, activeCategory, onC
           <div className="progress-bar-bg">
             <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
           </div>
-          <div className="progress-text">{progressPct}% reviewed · {stats.due} due · {stats.total} cards</div>
+          <div className="progress-text">
+            {progressPct}% reviewed · {stats.due} due · {stats.total} cards
+          </div>
         </div>
       </div>
 
       <div className="sidebar-section">
         <div className="sidebar-label">Categories</div>
         <div
-          className={`sidebar-item ${activeCategory === null ? 'active' : ''}`}
+          className={`sidebar-item ${activeCategory === null ? "active" : ""}`}
           onClick={() => onCategoryChange(null)}
         >
           <span>All Cards</span>
@@ -26,7 +28,7 @@ export default function Sidebar({ categories, counts, total, activeCategory, onC
         {categories.map((cat) => (
           <div
             key={cat}
-            className={`sidebar-item ${activeCategory === cat ? 'active' : ''}`}
+            className={`sidebar-item ${activeCategory === cat ? "active" : ""}`}
             onClick={() => onCategoryChange(cat)}
           >
             <span>{cat}</span>
@@ -37,11 +39,11 @@ export default function Sidebar({ categories, counts, total, activeCategory, onC
 
       <div className="sidebar-section">
         <div className="sidebar-label">Stats</div>
-        <div className="sidebar-item" style={{ cursor: 'default' }}>
+        <div className="sidebar-item" style={{ cursor: "default" }}>
           <span>Mastered</span>
           <span className="sidebar-count">{stats.mastered}</span>
         </div>
-        <div className="sidebar-item" style={{ cursor: 'default' }}>
+        <div className="sidebar-item" style={{ cursor: "default" }}>
           <span>Struggling</span>
           <span className="sidebar-count">{stats.struggling}</span>
         </div>

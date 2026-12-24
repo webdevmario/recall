@@ -8,19 +8,10 @@
     "front": "How do PHP variables work?",
     "explanation": "PHP variables start with $, are dynamically typed, and case-sensitive. PHP has scalar types (int, float, string, bool), compound types (array, object), and special types (null, resource). Type juggling converts between types automatically.",
     "code": "<?php\n$name = 'Ada';          // string\n$age = 36;              // int\n$pi = 3.14;             // float\n$active = true;         // bool\n$items = [1, 2, 3];    // array\n$nothing = null;        // null\n\n// Type checking\ngettype($name);         // 'string'\nis_string($name);       // true\nisset($name);           // true\nempty('');              // true\n\n// Type casting\n$str = (string) 42;     // '42'\n$int = (int) '42abc';   // 42\n$bool = (bool) '';      // false",
-    "tags": [
-      "variables",
-      "types",
-      "casting"
-    ],
+    "tags": ["variables", "types", "casting"],
     "quiz": {
       "question": "PHP variables start with...",
-      "options": [
-        "@",
-        "#",
-        "$",
-        "%"
-      ],
+      "options": ["@", "#", "$", "%"],
       "answer": 2
     }
   },
@@ -33,19 +24,10 @@
     "front": "How do PHP arrays work?",
     "explanation": "PHP arrays are ordered maps that serve as lists, dicts, stacks, and queues. Indexed arrays use numeric keys, associative arrays use string keys. array_map, array_filter, and array_reduce enable functional patterns.",
     "code": "<?php\n// Indexed array\n$fruits = ['apple', 'banana', 'cherry'];\n$fruits[0];  // 'apple'\n\n// Associative array\n$user = [\n    'name' => 'Ada',\n    'age' => 36,\n    'city' => 'Austin',\n];\n$user['name'];  // 'Ada'\n\n// Array functions\narray_push($fruits, 'date');\ncount($fruits);  // 4\nin_array('apple', $fruits);  // true\n\n// Functional\n$doubled = array_map(fn($n) => $n * 2, [1,2,3]);\n$evens = array_filter([1,2,3,4], fn($n) => $n % 2 === 0);\n\n// Destructuring\n['name' => $name, 'age' => $age] = $user;",
-    "tags": [
-      "arrays",
-      "associative",
-      "indexed"
-    ],
+    "tags": ["arrays", "associative", "indexed"],
     "quiz": {
       "question": "PHP arrays can be...",
-      "options": [
-        "Only indexed",
-        "Only associative",
-        "Both indexed and associative",
-        "Only objects"
-      ],
+      "options": ["Only indexed", "Only associative", "Both indexed and associative", "Only objects"],
       "answer": 2
     }
   },
@@ -58,20 +40,10 @@
     "front": "What's the difference between == and === in PHP, and what changed in PHP 8?",
     "explanation": "== compares after type juggling; === requires the same type and the same value. PHP 8 changed number-to-string comparison: a number compared with a non-numeric string is now compared as strings, so 0 == 'foo' is false (it was true in PHP 7). Prefer === and pass true as in_array's third argument.",
     "code": "<?php\nvar_dump(1 == '1');        // true  (juggled)\nvar_dump(1 === '1');       // false (int vs string)\nvar_dump(0 == 'foo');      // false in PHP 8, true in PHP 7\nvar_dump('1e3' == '1000'); // true: both are numeric strings\nvar_dump(null == false);   // true\nvar_dump(null === false);  // false\n\n// in_array compares loosely unless you ask\nin_array('abc', [0]);           // false in PHP 8\nin_array('1', [1, 2, 3]);       // true  (loose)\nin_array('1', [1, 2, 3], true); // false (strict)",
-    "tags": [
-      "comparison",
-      "type-juggling",
-      "php8",
-      "equality"
-    ],
+    "tags": ["comparison", "type-juggling", "php8", "equality"],
     "quiz": {
       "question": "In PHP 8, 0 == 'foo' evaluates to...",
-      "options": [
-        "true",
-        "false",
-        "a TypeError",
-        "null"
-      ],
+      "options": ["true", "false", "a TypeError", "null"],
       "answer": 1
     }
   },
@@ -84,20 +56,10 @@
     "front": "How do single quotes, double quotes and heredoc differ for PHP strings?",
     "explanation": "Double-quoted strings and heredoc interpolate variables and escape sequences like \\n; single-quoted strings and nowdoc are literal. Use {$...} around array keys, properties and method calls. Concatenate with the . operator. PHP 8.0 added str_contains, str_starts_with and str_ends_with.",
     "code": "<?php\n$name = 'Ada';\n$user = ['role' => 'admin'];\n\necho \"Hi $name\\n\";             // Hi Ada, then a newline\necho 'Hi $name\\n';             // Hi $name\\n  (literal)\necho \"Role: {$user['role']}\";  // Role: admin\necho 'Hi ' . $name . '!';      // concatenation\n\n$html = <<<HTML\n    <p>Hello, {$name}</p>\n    HTML;\n// heredoc; the closing marker's indentation is stripped (7.3+)\n\nstr_contains('haystack', 'st');  // true\nstr_starts_with('recall', 're'); // true\nstrtoupper('ada');               // 'ADA'\nsprintf('%05.2f', 3.14159);      // '03.14'",
-    "tags": [
-      "strings",
-      "interpolation",
-      "heredoc",
-      "str_contains"
-    ],
+    "tags": ["strings", "interpolation", "heredoc", "str_contains"],
     "quiz": {
       "question": "Which of these does NOT interpolate $name?",
-      "options": [
-        "\"Hi $name\"",
-        "'Hi $name'",
-        "A heredoc",
-        "\"Hi {$name}\""
-      ],
+      "options": ["\"Hi $name\"", "'Hi $name'", "A heredoc", "\"Hi {$name}\""],
       "answer": 1
     }
   },
@@ -110,20 +72,10 @@
     "front": "What do ?? and ??= do?",
     "explanation": "$a ?? $b returns $a if it is set and not null, otherwise $b, with no warning for an undefined variable or array key (it works like isset()). ??= (7.4+) assigns only when the left side is null or unset. Unlike ?:, ?? keeps falsy values such as 0, '' and false.",
     "code": "<?php\n$page = $_GET['page'] ?? 1;  // no \"undefined array key\" warning\n$name = $user['profile']['name'] ?? 'Guest';\n\n$config = ['debug' => false];\n$config['debug'] ??= true;   // stays false: it isn't null\n$config['level'] ??= 'info'; // set, because the key was missing\n\n$count = 0;\n$a = $count ?: 10;  // 10: ?: checks truthiness\n$b = $count ?? 10;  // 0:  ?? only checks for null/unset",
-    "tags": [
-      "null-coalescing",
-      "operators",
-      "isset",
-      "defaults"
-    ],
+    "tags": ["null-coalescing", "operators", "isset", "defaults"],
     "quiz": {
       "question": "$x = 0; what does $x ?? 5 return?",
-      "options": [
-        "5",
-        "0",
-        "null",
-        "false"
-      ],
+      "options": ["5", "0", "null", "false"],
       "answer": 1
     }
   },
@@ -136,20 +88,10 @@
     "front": "How do PHP functions and closures work?",
     "explanation": "Functions are defined with function keyword. PHP has arrow functions (fn() =>) for single expressions and closures with use() for capturing variables. Arrow functions auto-capture by value; closures need explicit use.",
     "code": "<?php\n// Named function\nfunction greet(string $name, string $greeting = 'Hello'): string {\n    return \"{$greeting}, {$name}!\";\n}\n\n// Closure (captures with use)\n$multiplier = 3;\n$multiply = function($n) use ($multiplier) {\n    return $n * $multiplier;\n};\n$multiply(5);  // 15\n\n// Arrow function (PHP 7.4+)\n$double = fn($n) => $n * 2;\n$double(5);  // 10\n\n// Arrow functions auto-capture\n$prefix = 'Hello';\n$greet = fn($name) => \"{$prefix}, {$name}\";\n$greet('Ada');  // 'Hello, Ada'\n\n// Variadic\nfunction sum(int ...$nums): int {\n    return array_sum($nums);\n}",
-    "tags": [
-      "functions",
-      "closures",
-      "arrow-functions",
-      "use"
-    ],
+    "tags": ["functions", "closures", "arrow-functions", "use"],
     "quiz": {
       "question": "Arrow functions capture variables...",
-      "options": [
-        "By reference only",
-        "Automatically by value",
-        "With use() keyword",
-        "They can't capture"
-      ],
+      "options": ["By reference only", "Automatically by value", "With use() keyword", "They can't capture"],
       "answer": 1
     }
   },
@@ -162,20 +104,10 @@
     "front": "What does declare(strict_types=1) change?",
     "explanation": "PHP checks parameter and return types. In the default coercive mode, scalars are converted where possible, so '3' passed to an int parameter becomes 3. With declare(strict_types=1) at the top of the calling file, scalar types must match exactly (int may still widen to float) or a TypeError is thrown. Types include nullable ?T, unions A|B (8.0), mixed, void, and never and intersections A&B (8.1).",
     "code": "<?php\ndeclare(strict_types=1);  // must be the file's first statement\n\nfunction total(int $qty, float $price): float {\n    return $qty * $price;\n}\n\ntotal(3, 2.5);    // 7.5\ntotal(3, 10);     // 30.0: int widens to float, even in strict mode\ntotal('3', 2.5);  // TypeError in strict mode (7.5 without it)\n\nfunction find(int $id): ?array { return null; }          // nullable\nfunction parse(int|string $v): int|false { return false; } // unions (8.0)\nfunction fail(string $msg): never {                       // never (8.1)\n    throw new RuntimeException($msg);\n}",
-    "tags": [
-      "types",
-      "strict_types",
-      "type-declarations",
-      "TypeError"
-    ],
+    "tags": ["types", "strict_types", "type-declarations", "TypeError"],
     "quiz": {
       "question": "With strict_types=1, passing '3' to an int parameter...",
-      "options": [
-        "Converts it to 3",
-        "Throws a TypeError",
-        "Passes null",
-        "Emits a notice and continues"
-      ],
+      "options": ["Converts it to 3", "Throws a TypeError", "Passes null", "Emits a notice and continues"],
       "answer": 1
     }
   },
@@ -188,12 +120,7 @@
     "front": "How do you transform arrays with array_map, array_filter and array_reduce?",
     "explanation": "array_map applies a callback to every element (callback first, array second). array_filter keeps elements where the callback returns truthy (array first) and preserves keys, so wrap it in array_values() when you need a list. array_reduce folds the array into one value. Arrow functions fn() => capture outer variables automatically.",
     "code": "<?php\n$prices = [10, 25, 40];\n$discount = 5;\n\n$sale = array_map(fn($p) => $p - $discount, $prices);\n// [5, 20, 35]  ($discount captured automatically)\n\n$big = array_filter($prices, fn($p) => $p > 20);\n// [1 => 25, 2 => 40]  keys preserved!\n$big = array_values($big);  // [25, 40]\n\n$sum = array_reduce($prices, fn($carry, $p) => $carry + $p, 0);  // 75\n\n// Filter on keys and values\n$ages = ['ada' => 36, 'bob' => 41];\narray_filter($ages, fn($age, $name) => $age > 40, ARRAY_FILTER_USE_BOTH);\n// ['bob' => 41]\n\nusort($prices, fn($a, $b) => $b <=> $a);  // $prices is now [40, 25, 10]",
-    "tags": [
-      "arrays",
-      "array_map",
-      "array_filter",
-      "array_reduce"
-    ],
+    "tags": ["arrays", "array_map", "array_filter", "array_reduce"],
     "quiz": {
       "question": "array_filter() keeps...",
       "options": [
@@ -214,20 +141,10 @@
     "front": "How do PHP classes work?",
     "explanation": "PHP has full OOP: classes, interfaces, traits, abstract classes, enums. Visibility modifiers (public, protected, private), constructor promotion and named arguments (8.0), plus enums and readonly properties (8.1), make for expressive code.",
     "code": "<?php\nclass User {\n    // Constructor promotion (8.0+), readonly (8.1+)\n    public function __construct(\n        private readonly string $name,\n        private string $email,\n        private string $role = 'user',\n    ) {}\n\n    public function getName(): string {\n        return $this->name;\n    }\n\n    public function isAdmin(): bool {\n        return $this->role === 'admin';\n    }\n}\n\n// Inheritance\nclass Admin extends User {\n    public function __construct(string $name, string $email) {\n        parent::__construct($name, $email, 'admin');\n    }\n}\n\n// Interfaces & Traits\ninterface Loggable {\n    public function toLog(): string;\n}\n\ntrait HasTimestamps {\n    public DateTime $createdAt;\n}",
-    "tags": [
-      "classes",
-      "oop",
-      "constructor-promotion",
-      "traits"
-    ],
+    "tags": ["classes", "oop", "constructor-promotion", "traits"],
     "quiz": {
       "question": "Constructor promotion was added in PHP...",
-      "options": [
-        "7.0",
-        "7.4",
-        "8.0",
-        "8.1"
-      ],
+      "options": ["7.0", "7.4", "8.0", "8.1"],
       "answer": 2
     }
   },
@@ -240,20 +157,10 @@
     "front": "How do PHP enums work?",
     "explanation": "Enums (PHP 8.1+) define a type with a fixed set of values. They can be pure (no backing value) or backed (string/int). They support methods, interfaces, traits, and constants.",
     "code": "<?php\n// Pure enum\nenum Status {\n    case Active;\n    case Inactive;\n    case Pending;\n}\n\n$s = Status::Active;\n$s === Status::Active;  // true\n$s->name;               // 'Active'\n\n// Backed enum (with values)\nenum Color: string {\n    case Red = '#FF0000';\n    case Green = '#00FF00';\n    case Blue = '#0000FF';\n\n    public function label(): string {\n        return match($this) {\n            self::Red => 'Red',\n            self::Green => 'Green',\n            self::Blue => 'Blue',\n        };\n    }\n}\n\nColor::Red->value;       // '#FF0000'\nColor::from('#FF0000');  // Color::Red\nColor::tryFrom('bad');   // null",
-    "tags": [
-      "enums",
-      "php8",
-      "types",
-      "backed-enum"
-    ],
+    "tags": ["enums", "php8", "types", "backed-enum"],
     "quiz": {
       "question": "Backed enums can use...",
-      "options": [
-        "Only string values",
-        "Only int values",
-        "String or int values",
-        "Any type"
-      ],
+      "options": ["Only string values", "Only int values", "String or int values", "Any type"],
       "answer": 2
     }
   },
@@ -266,20 +173,10 @@
     "front": "When do you use an interface, an abstract class, or a trait?",
     "explanation": "An interface is a contract of public methods (plus constants) with no state; a class can implement many. An abstract class can hold shared state and code plus abstract methods, but a class can extend only one class. A trait copies methods and properties into a class: reuse without inheritance, and a class can use several.",
     "code": "<?php\ninterface Shape {\n    public function area(): float;\n}\n\nabstract class Base implements Shape {\n    public function __construct(protected string $label) {}\n\n    public function describe(): string {\n        return \"{$this->label}: \" . round($this->area(), 2);\n    }\n}\n\ntrait Loggable {\n    public function log(string $msg): void {\n        echo static::class . \": $msg\\n\";\n    }\n}\n\nclass Circle extends Base {\n    use Loggable;\n\n    public function __construct(private float $r) {\n        parent::__construct('circle');\n    }\n\n    public function area(): float {\n        return M_PI * $this->r ** 2;\n    }\n}\n\n$c = new Circle(2);\necho $c->describe();  // circle: 12.57\n$c->log('drawn');     // Circle: drawn\nvar_dump($c instanceof Shape);  // bool(true)",
-    "tags": [
-      "interfaces",
-      "abstract",
-      "traits",
-      "oop"
-    ],
+    "tags": ["interfaces", "abstract", "traits", "oop"],
     "quiz": {
       "question": "How many traits can one class use?",
-      "options": [
-        "One",
-        "Two",
-        "Any number",
-        "None, only interfaces"
-      ],
+      "options": ["One", "Two", "Any number", "None, only interfaces"],
       "answer": 2
     }
   },
@@ -292,12 +189,7 @@
     "front": "What's the difference between self:: and static:: in PHP?",
     "explanation": "self:: always refers to the class where the code is written. static:: (late static binding) refers to the class that was actually called at runtime, so an inherited factory method can return the subclass. Static properties and methods belong to the class rather than to an instance.",
     "code": "<?php\nclass Model {\n    protected static int $created = 0;\n\n    public static function create(): static {\n        static::$created++;\n        return new static();  // the class that was called\n    }\n\n    public static function make(): self {\n        return new self();    // always Model\n    }\n}\n\nclass User extends Model {}\n\necho get_class(User::create());  // User\necho get_class(User::make());    // Model",
-    "tags": [
-      "static",
-      "late-static-binding",
-      "self",
-      "factories"
-    ],
+    "tags": ["static", "late-static-binding", "self", "factories"],
     "quiz": {
       "question": "Inside an inherited static method, new static() creates...",
       "options": [
@@ -318,19 +210,10 @@
     "front": "How does PHP exception handling work?",
     "explanation": "PHP uses try/catch/finally like most languages. catch can catch multiple types with |. PHP 8.0 added non-capturing catches and throw as an expression.",
     "code": "<?php\ntry {\n    $data = json_decode($input, true, 512, JSON_THROW_ON_ERROR);\n    processData($data);\n} catch (JsonException $e) {\n    error_log('Invalid JSON: ' . $e->getMessage());\n} catch (RuntimeException | InvalidArgumentException $e) {\n    error_log('Processing error: ' . $e->getMessage());\n} catch (Throwable) {\n    // Non-capturing catch (PHP 8.0+)\n    error_log('Unknown error occurred');\n} finally {\n    cleanup();\n}\n\n// Custom exception\nclass ValidationException extends RuntimeException {\n    public function __construct(\n        public readonly string $field,\n        string $message,\n    ) {\n        parent::__construct($message);\n    }\n}",
-    "tags": [
-      "exceptions",
-      "try-catch",
-      "error-handling"
-    ],
+    "tags": ["exceptions", "try-catch", "error-handling"],
     "quiz": {
       "question": "catch(Throwable) catches...",
-      "options": [
-        "Only Exceptions",
-        "Only Errors",
-        "Both Exceptions and Errors",
-        "Nothing"
-      ],
+      "options": ["Only Exceptions", "Only Errors", "Both Exceptions and Errors", "Nothing"],
       "answer": 2
     }
   },
@@ -343,20 +226,10 @@
     "front": "What is the match expression?",
     "explanation": "match (PHP 8.0+) is a strict comparison version of switch that returns a value. No fall-through, uses strict === comparison, and throws UnhandledMatchError if no arm matches.",
     "code": "<?php\n// match returns a value\n$status = match($code) {\n    200 => 'OK',\n    301 => 'Moved',\n    404 => 'Not Found',\n    500, 503 => 'Server Error',  // multiple values\n    default => 'Unknown',\n};\n\n// match(true) for range conditions\n$category = match(true) {\n    $age < 13 => 'child',\n    $age < 20 => 'teen',\n    $age < 65 => 'adult',\n    default => 'senior',\n};\n\n// vs switch: match uses strict comparison\nmatch(0) {\n    null => 'null',    // doesn't match (0 !== null)\n    false => 'false',  // doesn't match (0 !== false)\n    0 => 'zero',       // matches!\n};",
-    "tags": [
-      "match",
-      "php8",
-      "expressions",
-      "switch"
-    ],
+    "tags": ["match", "php8", "expressions", "switch"],
     "quiz": {
       "question": "match uses which comparison?",
-      "options": [
-        "Loose ==",
-        "Strict ===",
-        "Type juggling",
-        "spaceship <=>"
-      ],
+      "options": ["Loose ==", "Strict ===", "Type juggling", "spaceship <=>"],
       "answer": 1
     }
   },
@@ -369,20 +242,10 @@
     "front": "What does the null safe operator ?-> do?",
     "explanation": "The null safe operator ?-> (PHP 8.0+) short-circuits to null if the left side is null, similar to JavaScript's optional chaining. It prevents 'method on null' errors and chains gracefully.",
     "code": "<?php\n// Without null safe (verbose)\n$city = null;\nif ($user !== null) {\n    $address = $user->getAddress();\n    if ($address !== null) {\n        $city = $address->getCity();\n    }\n}\n\n// With null safe operator\n$city = $user?->getAddress()?->getCity();\n\n// Strings aren't objects — use functions\n$length = strlen($user?->getName() ?? '');\n\n// With null coalescing\n$city = $user?->getAddress()?->getCity() ?? 'Unknown';",
-    "tags": [
-      "null-safe",
-      "php8",
-      "operators",
-      "chaining"
-    ],
+    "tags": ["null-safe", "php8", "operators", "chaining"],
     "quiz": {
       "question": "$obj?->method() returns null when...",
-      "options": [
-        "method doesn't exist",
-        "$obj is null",
-        "method throws an exception",
-        "Always"
-      ],
+      "options": ["method doesn't exist", "$obj is null", "method throws an exception", "Always"],
       "answer": 1
     }
   },
@@ -395,19 +258,10 @@
     "front": "How do named arguments work?",
     "explanation": "Named arguments (PHP 8.0+) let you pass arguments by name instead of position. Skip optional params, improve readability, and combine with positional args (positional must come first).",
     "code": "<?php\n// Without named args\narray_slice($array, 0, null, true);\n// What does each arg mean?\n\n// With named args — much clearer\narray_slice($array, offset: 0, preserve_keys: true);\n\n// Skip optional parameters\nfunction createUser(\n    string $name,\n    string $email,\n    string $role = 'user',\n    bool $active = true,\n    ?string $avatar = null,\n) {}\n\ncreateUser(\n    name: 'Ada',\n    email: 'ada@test.com',\n    avatar: 'ada.jpg',  // skip role and active\n);\n\n// Order doesn't matter with named args\nhtmlspecialchars(\n    double_encode: false,\n    string: $input,\n);",
-    "tags": [
-      "named-arguments",
-      "php8",
-      "functions"
-    ],
+    "tags": ["named-arguments", "php8", "functions"],
     "quiz": {
       "question": "Named arguments let you...",
-      "options": [
-        "Only use strings",
-        "Skip optional parameters",
-        "Avoid type hints",
-        "Create variables"
-      ],
+      "options": ["Only use strings", "Skip optional parameters", "Avoid type hints", "Create variables"],
       "answer": 1
     }
   },
@@ -420,20 +274,10 @@
     "front": "How do namespaces and Composer autoloading work together?",
     "explanation": "Namespaces group classes and prevent name clashes, and `use` imports a name (optionally with an alias). Composer's PSR-4 autoloader maps a namespace prefix to a directory, so App\\Models\\User is loaded from src/Models/User.php the first time it's used. Require vendor/autoload.php once and you need no other require statements.",
     "code": "<?php\n// --- src/Models/User.php ---\nnamespace App\\Models;\n\nclass User {\n    public function __construct(public string $name) {}\n}\n\n// --- composer.json ---\n// \"autoload\": { \"psr-4\": { \"App\\\\\": \"src/\" } }\n// then run: composer dump-autoload\n\n// --- public/index.php ---\nrequire __DIR__ . '/../vendor/autoload.php';\n\nuse App\\Models\\User;\nuse App\\Services\\Mailer as Mail;  // alias\n\n$user = new User('Ada');            // loads src/Models/User.php\n$bob = new \\App\\Models\\User('Bob'); // fully qualified name",
-    "tags": [
-      "namespaces",
-      "composer",
-      "psr-4",
-      "autoloading"
-    ],
+    "tags": ["namespaces", "composer", "psr-4", "autoloading"],
     "quiz": {
       "question": "With PSR-4 mapping App\\ to src/, where does App\\Models\\User live?",
-      "options": [
-        "src/User.php",
-        "src/Models/User.php",
-        "App/Models/User.php",
-        "vendor/App/Models/User.php"
-      ],
+      "options": ["src/User.php", "src/Models/User.php", "App/Models/User.php", "vendor/App/Models/User.php"],
       "answer": 1
     }
   },
@@ -446,12 +290,7 @@
     "front": "How do you query a database safely with PDO?",
     "explanation": "Never put user input into SQL strings. Prepare the statement with placeholders (? or :name), then execute it with the values: the driver sends them separately from the SQL, which prevents SQL injection. Set ERRMODE_EXCEPTION so failures throw (the default since PHP 8.0) and FETCH_ASSOC to get arrays keyed by column name.",
     "code": "<?php\n$pdo = new PDO('sqlite::memory:', options: [\n    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n]);\n$pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT)');\n\n// Named placeholder\n$stmt = $pdo->prepare('INSERT INTO users (email) VALUES (:email)');\n$stmt->execute(['email' => 'ada@example.com']);\n$id = $pdo->lastInsertId();\n\n// Positional placeholder\n$stmt = $pdo->prepare('SELECT * FROM users WHERE id = ?');\n$stmt->execute([$id]);\n$user = $stmt->fetch();  // ['id' => 1, 'email' => 'ada@example.com']\n\n// NEVER: $pdo->query(\"SELECT * FROM users WHERE email = '$email'\");",
-    "tags": [
-      "pdo",
-      "sql",
-      "prepared-statements",
-      "security"
-    ],
+    "tags": ["pdo", "sql", "prepared-statements", "security"],
     "quiz": {
       "question": "Why do prepared statements prevent SQL injection?",
       "options": [
@@ -472,20 +311,10 @@
     "front": "What does yield do in a PHP function?",
     "explanation": "A function that contains yield returns a Generator. Values are produced one at a time as you iterate, so you can process huge files or endless sequences in constant memory. You can yield key => value pairs, and delegate to another generator or array with yield from.",
     "code": "<?php\nfunction readLines(string $path): Generator {\n    $handle = fopen($path, 'r');\n    try {\n        while (($line = fgets($handle)) !== false) {\n            yield rtrim($line, \"\\n\");\n        }\n    } finally {\n        fclose($handle);\n    }\n}\n\nforeach (readLines('big.log') as $line) {\n    // only one line is in memory at a time\n}\n\nfunction squares(int $from, int $to): Generator {\n    for ($i = $from; $i <= $to; $i++) {\n        yield \"n$i\" => $i * $i;\n    }\n}\n\niterator_to_array(squares(1, 3));  // ['n1' => 1, 'n2' => 4, 'n3' => 9]",
-    "tags": [
-      "generators",
-      "yield",
-      "iteration",
-      "memory"
-    ],
+    "tags": ["generators", "yield", "iteration", "memory"],
     "quiz": {
       "question": "A function that contains yield returns...",
-      "options": [
-        "An array",
-        "A Generator object",
-        "null",
-        "A Closure"
-      ],
+      "options": ["An array", "A Generator object", "null", "A Closure"],
       "answer": 1
     }
   }

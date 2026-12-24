@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 
 export default function Bookmarks({ bookmarks, onAdd, onRemove, language }) {
   const [showForm, setShowForm] = useState(false);
-  const [title, setTitle] = useState('');
-  const [url, setUrl] = useState('');
-  const [note, setNote] = useState('');
-  const [tagInput, setTagInput] = useState('');
+  const [title, setTitle] = useState("");
+  const [url, setUrl] = useState("");
+  const [note, setNote] = useState("");
+  const [tagInput, setTagInput] = useState("");
 
-  const filtered = bookmarks.filter((b) => b.language === language || b.language === 'all');
+  const filtered = bookmarks.filter((b) => b.language === language || b.language === "all");
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -18,16 +18,16 @@ export default function Bookmarks({ bookmarks, onAdd, onRemove, language }) {
       url: url.trim(),
       note: note.trim(),
       tags: tagInput
-        .split(',')
+        .split(",")
         .map((t) => t.trim())
         .filter(Boolean),
       language,
       createdAt: Date.now(),
     });
-    setTitle('');
-    setUrl('');
-    setNote('');
-    setTagInput('');
+    setTitle("");
+    setUrl("");
+    setNote("");
+    setTagInput("");
     setShowForm(false);
   }
 
@@ -36,7 +36,7 @@ export default function Bookmarks({ bookmarks, onAdd, onRemove, language }) {
       <div className="bookmarks-header">
         <h2 className="section-title">Bookmarks & References</h2>
         <button className="add-btn" onClick={() => setShowForm(!showForm)}>
-          {showForm ? '✕ Cancel' : '+ Add Bookmark'}
+          {showForm ? "✕ Cancel" : "+ Add Bookmark"}
         </button>
       </div>
 
@@ -104,21 +104,12 @@ export default function Bookmarks({ bookmarks, onAdd, onRemove, language }) {
           <div key={bm.id} className="bookmark-card">
             <div className="bookmark-card-header">
               <div className="bookmark-title">{bm.title}</div>
-              <button
-                className="bookmark-delete"
-                onClick={() => onRemove(bm.id)}
-                title="Remove bookmark"
-              >
+              <button className="bookmark-delete" onClick={() => onRemove(bm.id)} title="Remove bookmark">
                 ✕
               </button>
             </div>
             {bm.url && (
-              <a
-                className="bookmark-url"
-                href={bm.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a className="bookmark-url" href={bm.url} target="_blank" rel="noopener noreferrer">
                 {bm.url}
               </a>
             )}

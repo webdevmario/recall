@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
-const PREFIX = 'recall:v1:';
+const PREFIX = "recall:v1:";
 
 function read(key, fallback) {
   try {
@@ -18,7 +18,7 @@ function read(key, fallback) {
  */
 export function useLocalStorage(key, initialValue) {
   const [value, setValue] = useState(() =>
-    read(key, typeof initialValue === 'function' ? initialValue() : initialValue)
+    read(key, typeof initialValue === "function" ? initialValue() : initialValue),
   );
 
   useEffect(() => {

@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 
 export default function Notes({ notes, onAdd, onRemove, onUpdate, language }) {
   const [showForm, setShowForm] = useState(false);
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
   const [editingId, setEditingId] = useState(null);
 
-  const filtered = notes.filter((n) => n.language === language || n.language === 'all');
+  const filtered = notes.filter((n) => n.language === language || n.language === "all");
 
   function handleSubmit() {
     if (!title.trim()) return;
@@ -28,8 +28,8 @@ export default function Notes({ notes, onAdd, onRemove, onUpdate, language }) {
         updatedAt: Date.now(),
       });
     }
-    setTitle('');
-    setContent('');
+    setTitle("");
+    setContent("");
     setShowForm(false);
   }
 
@@ -42,8 +42,8 @@ export default function Notes({ notes, onAdd, onRemove, onUpdate, language }) {
 
   function cancelEdit() {
     setEditingId(null);
-    setTitle('');
-    setContent('');
+    setTitle("");
+    setContent("");
     setShowForm(false);
   }
 
@@ -51,11 +51,14 @@ export default function Notes({ notes, onAdd, onRemove, onUpdate, language }) {
     <div className="notes-container fade-in">
       <div className="bookmarks-header">
         <h2 className="section-title">Personal Notes</h2>
-        <button className="add-btn" onClick={() => {
-          if (showForm) cancelEdit();
-          else setShowForm(true);
-        }}>
-          {showForm ? '✕ Cancel' : '+ New Note'}
+        <button
+          className="add-btn"
+          onClick={() => {
+            if (showForm) cancelEdit();
+            else setShowForm(true);
+          }}
+        >
+          {showForm ? "✕ Cancel" : "+ New Note"}
         </button>
       </div>
 
@@ -83,7 +86,7 @@ export default function Notes({ notes, onAdd, onRemove, onUpdate, language }) {
             />
           </div>
           <button className="form-submit" onClick={handleSubmit}>
-            {editingId ? 'Update Note' : 'Save Note'}
+            {editingId ? "Update Note" : "Save Note"}
           </button>
         </div>
       )}
@@ -112,14 +115,12 @@ export default function Notes({ notes, onAdd, onRemove, onUpdate, language }) {
                 </button>
               </div>
             </div>
-            {note.content && (
-              <div className="note-content">{note.content}</div>
-            )}
+            {note.content && <div className="note-content">{note.content}</div>}
             <div className="note-meta">
-              {new Date(note.updatedAt).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
+              {new Date(note.updatedAt).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
               })}
             </div>
           </div>

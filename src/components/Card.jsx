@@ -1,23 +1,23 @@
-import React, { useMemo } from 'react';
-import hljs from 'highlight.js/lib/core';
-import javascript from 'highlight.js/lib/languages/javascript';
-import python from 'highlight.js/lib/languages/python';
-import php from 'highlight.js/lib/languages/php';
-import go from 'highlight.js/lib/languages/go';
+import React, { useMemo } from "react";
+import hljs from "highlight.js/lib/core";
+import javascript from "highlight.js/lib/languages/javascript";
+import python from "highlight.js/lib/languages/python";
+import php from "highlight.js/lib/languages/php";
+import go from "highlight.js/lib/languages/go";
 
-hljs.registerLanguage('javascript', javascript);
-hljs.registerLanguage('python', python);
-hljs.registerLanguage('php', php);
-hljs.registerLanguage('go', go);
+hljs.registerLanguage("javascript", javascript);
+hljs.registerLanguage("python", python);
+hljs.registerLanguage("php", php);
+hljs.registerLanguage("go", go);
 
 function highlight(code, language) {
-  if (!code) return '';
+  if (!code) return "";
   try {
     return hljs.getLanguage(language)
       ? hljs.highlight(code, { language }).value
       : hljs.highlightAuto(code).value;
   } catch {
-    return code.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    return code.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
   }
 }
 
@@ -28,7 +28,7 @@ export default function Card({ card, isFlipped, onFlip }) {
 
   return (
     <div className="card-container" onClick={onFlip}>
-      <div className={`card-flipper ${isFlipped ? 'flipped' : ''}`}>
+      <div className={`card-flipper ${isFlipped ? "flipped" : ""}`}>
         <div className="card-face card-front" aria-hidden={isFlipped}>
           <div className="card-front-label">{card.category}</div>
           <div className="card-front-topic">{card.topic}</div>
@@ -40,11 +40,7 @@ export default function Card({ card, isFlipped, onFlip }) {
             <span className="hint-touch">Tap to reveal</span>
           </div>
         </div>
-        <div
-          className="card-face card-back"
-          aria-hidden={!isFlipped}
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="card-face card-back" aria-hidden={!isFlipped} onClick={(e) => e.stopPropagation()}>
           <div className="card-back-header">{card.topic}</div>
           <div className="card-explanation">{card.explanation}</div>
           {card.code && (
