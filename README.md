@@ -107,7 +107,7 @@ Cards live in `src/data/` as JSON files. Each card follows this shape:
 
 ## Tech Stack
 
-- **React 18** — UI framework
+- **React 19** — UI framework
 - **Vite** — Build tool and dev server
 - **Highlight.js** — Syntax highlighting (JS, Python, PHP, Go)
 - **CSS Custom Properties** — Design tokens and theming
