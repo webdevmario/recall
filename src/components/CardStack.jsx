@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import Card from "./Card.jsx";
 import { formatInterval } from "../utils/helpers.js";
 import { calculateNext } from "../hooks/useSpacedRepetition.js";
+import { keyIsTaken } from "../utils/keys.js";
 
 const RATINGS = [
   { value: 0, key: "1", label: "Hard", className: "hard" },
@@ -48,9 +49,7 @@ export default function CardStack({ cards, deck, onDeckChange, dueCount, totalCo
 
   useEffect(() => {
     function handleKey(e) {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const tag = e.target.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (keyIsTaken(e)) return;
       if (!currentCard) return;
       if (e.key === " " || e.key === "Enter") {
         e.preventDefault();

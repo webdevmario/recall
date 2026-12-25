@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 
 export default function Notes({ notes, onAdd, onRemove, onUpdate, language }) {
+  const id = useId();
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -65,8 +66,11 @@ export default function Notes({ notes, onAdd, onRemove, onUpdate, language }) {
       {showForm && (
         <div className="bookmark-form slide-up">
           <div className="form-group">
-            <label className="form-label">Title *</label>
+            <label className="form-label" htmlFor={`${id}-title`}>
+              Title *
+            </label>
             <input
+              id={`${id}-title`}
               className="form-input"
               type="text"
               value={title}
@@ -76,8 +80,11 @@ export default function Notes({ notes, onAdd, onRemove, onUpdate, language }) {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Content</label>
+            <label className="form-label" htmlFor={`${id}-content`}>
+              Content
+            </label>
             <textarea
+              id={`${id}-content`}
               className="form-textarea"
               value={content}
               onChange={(e) => setContent(e.target.value)}

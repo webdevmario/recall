@@ -18,22 +18,24 @@ export default function Sidebar({ categories, counts, total, activeCategory, onC
 
       <div className="sidebar-section">
         <div className="sidebar-label">Categories</div>
-        <div
+        <button
+          type="button"
           className={`sidebar-item ${activeCategory === null ? "active" : ""}`}
           onClick={() => onCategoryChange(null)}
         >
           <span>All Cards</span>
           <span className="sidebar-count">{total}</span>
-        </div>
+        </button>
         {categories.map((cat) => (
-          <div
+          <button
             key={cat}
+            type="button"
             className={`sidebar-item ${activeCategory === cat ? "active" : ""}`}
             onClick={() => onCategoryChange(cat)}
           >
             <span>{cat}</span>
             <span className="sidebar-count">{counts[cat]}</span>
-          </div>
+          </button>
         ))}
       </div>
 

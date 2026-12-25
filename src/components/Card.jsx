@@ -27,6 +27,7 @@ export default function Card({ card, isFlipped, onFlip }) {
   const codeHtml = useMemo(() => highlight(card.code, card.language), [card.code, card.language]);
 
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the keyboard has Space and the Reveal button
     <div className="card-container" onClick={onFlip}>
       <div className={`card-flipper ${isFlipped ? "flipped" : ""}`}>
         <div className="card-face card-front" aria-hidden={isFlipped}>
@@ -40,6 +41,7 @@ export default function Card({ card, isFlipped, onFlip }) {
             <span className="hint-touch">Tap to reveal</span>
           </div>
         </div>
+        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- lets you select text without flipping back */}
         <div className="card-face card-back" aria-hidden={!isFlipped} onClick={(e) => e.stopPropagation()}>
           <div className="card-back-header">{card.topic}</div>
           <div className="card-explanation">{card.explanation}</div>

@@ -7,7 +7,7 @@ import Bookmarks from "./Bookmarks.jsx";
 import Notes from "./Notes.jsx";
 import Settings from "./Settings.jsx";
 import { useSpacedRepetition } from "../hooks/useSpacedRepetition.js";
-import { useLocalStorage } from "../hooks/useLocalStorage.js";
+import { useLocalStorage, useSaveFailed } from "../hooks/useLocalStorage.js";
 import { getCategories, getCategoryCounts } from "../utils/helpers.js";
 
 import javascriptCards from "../data/javascript.json";
@@ -25,6 +25,7 @@ const ALL_CARDS = {
 const MODES = ["flashcard", "quiz", "bookmarks", "notes", "settings"];
 
 export default function App() {
+  const saveFailed = useSaveFailed();
   const [prefs, setPrefs] = useLocalStorage("prefs", {});
   const mode = MODES.includes(prefs.mode) ? prefs.mode : "flashcard";
   const language = ALL_CARDS[prefs.language] ? prefs.language : "javascript";
@@ -100,6 +101,11 @@ export default function App() {
       )}
 
       <main className="main-content">
+        {saveFailed && (
+          <p className="save-warning" role="alert">
+            Recall can't save in this browser right now. Changes will be gone when you close the page.
+          </p>
+        )}
         {showSidebar && (
           <div className="mobile-filter">
             <select

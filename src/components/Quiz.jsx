@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { shuffle } from "../utils/helpers.js";
+import { keyIsTaken } from "../utils/keys.js";
 
 const OPTION_KEYS = ["A", "B", "C", "D"];
 
@@ -57,9 +58,7 @@ export default function Quiz({ cards }) {
 
   useEffect(() => {
     function handleKey(e) {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const tag = e.target.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (keyIsTaken(e)) return;
       if (isFinished) {
         if (e.key === "Enter") restart();
         return;

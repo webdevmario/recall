@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 
 export default function Bookmarks({ bookmarks, onAdd, onRemove, language }) {
+  const id = useId();
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
@@ -43,8 +44,11 @@ export default function Bookmarks({ bookmarks, onAdd, onRemove, language }) {
       {showForm && (
         <div className="bookmark-form slide-up">
           <div className="form-group">
-            <label className="form-label">Title *</label>
+            <label className="form-label" htmlFor={`${id}-title`}>
+              Title *
+            </label>
             <input
+              id={`${id}-title`}
               className="form-input"
               type="text"
               value={title}
@@ -54,8 +58,11 @@ export default function Bookmarks({ bookmarks, onAdd, onRemove, language }) {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">URL</label>
+            <label className="form-label" htmlFor={`${id}-url`}>
+              URL
+            </label>
             <input
+              id={`${id}-url`}
               className="form-input"
               type="url"
               value={url}
@@ -64,8 +71,11 @@ export default function Bookmarks({ bookmarks, onAdd, onRemove, language }) {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Notes</label>
+            <label className="form-label" htmlFor={`${id}-notes`}>
+              Notes
+            </label>
             <textarea
+              id={`${id}-notes`}
               className="form-textarea"
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -74,8 +84,11 @@ export default function Bookmarks({ bookmarks, onAdd, onRemove, language }) {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Tags (comma-separated)</label>
+            <label className="form-label" htmlFor={`${id}-tags`}>
+              Tags (comma-separated)
+            </label>
             <input
+              id={`${id}-tags`}
               className="form-input"
               type="text"
               value={tagInput}

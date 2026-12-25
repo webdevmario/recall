@@ -25,3 +25,6 @@ npm-debug.log*
 
 # Testing
 coverage/
+
+# Other sessions' work copies
+.claude/worktrees/
