@@ -1,7 +1,7 @@
 # Recall
 
 Flashcard app for programming concepts (JavaScript 55 cards, Python 26, PHP 19, Go 22) with SM-2
-spaced repetition, a quiz mode, bookmarks and notes. Plain JavaScript, React 18 + Vite, no backend.
+spaced repetition, a quiz mode, bookmarks and notes. Plain JavaScript, React 19 + Vite, no backend.
 
 **This repo is public.** No hostnames or personal notes in code, commits, PRs or this file.
 
@@ -74,4 +74,4 @@ Priority order. As of 2026-12-24.
    JS cards js-misc-03 is still a grab-bag snippet; Go snippets mix package-level and statement code.
 
 Code standards are done ([PR #5](https://github.com/webdevmario/recall/pull/5), 2026-12-24): formatting, lint, checks on
-GitHub, a message when saving fails or the page breaks, and the first tests. Dependency upgrades come later.
+GitHub, a message when saving fails or the page breaks, and the first tests. Dependencies are up to date (2026-12-24).
