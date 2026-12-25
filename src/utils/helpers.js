@@ -28,11 +28,11 @@ export function groupBy(array, key) {
  * Format an interval in days to a human-readable string.
  */
 export function formatInterval(days) {
-  if (days < 1) return '< 1 day';
-  if (days === 1) return '1 day';
+  if (days < 1) return "< 1 day";
+  if (days === 1) return "1 day";
   if (days < 30) return `${Math.round(days)} days`;
-  if (days < 365) return `${Math.round(days / 30)} months`;
-  return `${Math.round(days / 365)} years`;
+  const [count, unit] = days < 365 ? [Math.round(days / 30), "month"] : [Math.round(days / 365), "year"];
+  return `${count} ${unit}${count === 1 ? "" : "s"}`;
 }
 
 /**

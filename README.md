@@ -102,6 +102,7 @@ Cards live in `src/data/` as JSON files. Each card follows this shape:
 | `npm run dev` | Start dev server |
 | `npm run build` | Production build |
 | `npm run preview` | Preview production build |
+| `npm run validate` | Lint, formatting and tests |
 | `npm run deploy` | Build and copy to `~/Sites/recall` with devkit's `deploy-static` (served on the Mac mini; see CLAUDE.md) |
 
 ## Tech Stack

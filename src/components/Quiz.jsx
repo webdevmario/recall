@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { shuffle } from '../utils/helpers.js';
+import React, { useState, useEffect, useCallback } from "react";
+import { shuffle } from "../utils/helpers.js";
+import { keyIsTaken } from "../utils/keys.js";
 
-const OPTION_KEYS = ['A', 'B', 'C', 'D'];
+const OPTION_KEYS = ["A", "B", "C", "D"];
 
 /**
  * Build a shuffled round. Options are shuffled per question too: in the card
@@ -43,7 +44,7 @@ export default function Quiz({ cards }) {
       setSelectedOption(index);
       if (index === item.answer) setScore((s) => s + 1);
     },
-    [hasAnswered, item]
+    [hasAnswered, item],
   );
 
   const handleNext = useCallback(() => {
@@ -57,24 +58,22 @@ export default function Quiz({ cards }) {
 
   useEffect(() => {
     function handleKey(e) {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const tag = e.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (keyIsTaken(e)) return;
       if (isFinished) {
-        if (e.key === 'Enter') restart();
+        if (e.key === "Enter") restart();
         return;
       }
       if (!hasAnswered) {
         const k = e.key.toLowerCase();
-        const idx = ['1', '2', '3', '4'].indexOf(k) !== -1 ? Number(k) - 1 : ['a', 'b', 'c', 'd'].indexOf(k);
+        const idx = ["1", "2", "3", "4"].indexOf(k) !== -1 ? Number(k) - 1 : ["a", "b", "c", "d"].indexOf(k);
         if (idx !== -1) handleSelect(idx);
-      } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+      } else if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
         e.preventDefault();
         handleNext();
       }
     }
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
   }, [hasAnswered, isFinished, handleSelect, handleNext, restart]);
 
   if (round.length === 0) {
@@ -126,10 +125,10 @@ export default function Quiz({ cards }) {
 
         <div className="quiz-options">
           {options.map((option, idx) => {
-            let className = 'quiz-option';
-            if (hasAnswered) className += ' quiz-option-disabled';
-            if (hasAnswered && idx === answer) className += ' correct';
-            if (hasAnswered && idx === selectedOption && !isCorrect) className += ' incorrect';
+            let className = "quiz-option";
+            if (hasAnswered) className += " quiz-option-disabled";
+            if (hasAnswered && idx === answer) className += " correct";
+            if (hasAnswered && idx === selectedOption && !isCorrect) className += " incorrect";
 
             return (
               <button
@@ -147,10 +146,8 @@ export default function Quiz({ cards }) {
         </div>
 
         {hasAnswered && (
-          <div
-            className={`quiz-feedback ${isCorrect ? 'correct-feedback' : 'incorrect-feedback'} slide-up`}
-          >
-            <strong>{isCorrect ? 'Correct!' : 'Not quite.'}</strong> {card.explanation}
+          <div className={`quiz-feedback ${isCorrect ? "correct-feedback" : "incorrect-feedback"} slide-up`}>
+            <strong>{isCorrect ? "Correct!" : "Not quite."}</strong> {card.explanation}
           </div>
         )}
       </div>
@@ -158,7 +155,7 @@ export default function Quiz({ cards }) {
       {hasAnswered && (
         <div className="quiz-nav slide-up">
           <button className="quiz-next-btn" onClick={handleNext}>
-            {currentIndex < round.length - 1 ? 'Next Question →' : 'See Results'}
+            {currentIndex < round.length - 1 ? "Next Question →" : "See Results"}
           </button>
         </div>
       )}

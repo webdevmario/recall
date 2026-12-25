@@ -1,12 +1,14 @@
 # Recall
 
 Flashcard app for programming concepts (JavaScript 55 cards, Python 26, PHP 19, Go 22) with SM-2
-spaced repetition, a quiz mode, bookmarks and notes. React 18 + Vite 5, no backend, no tests.
+spaced repetition, a quiz mode, bookmarks and notes. Plain JavaScript, React 18 + Vite, no backend.
+
+**This repo is public.** No hostnames or personal notes in code, commits, PRs or this file.
 
 ## Run and deploy
 
 - Dev: `npm run dev` (port 5173).
-- Hosted on the Mac mini (`shady-mac-mini`): https://shady-mac-mini.taila545c3.ts.net:8449 (tailnet only).
+- Hosted on the Mac mini, port 8449 (tailnet only; the full address is on its Springboard tile).
   - Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; its tools
     are on PATH in `~/.local/bin`). Moved onto it 2026-12-07.
   - `npm run deploy` builds and runs `deploy-static recall`, which copies `dist/` to `~/Sites/recall/`
@@ -33,7 +35,20 @@ spaced repetition, a quiz mode, bookmarks and notes. React 18 + Vite 5, no backe
   A new language needs: the JSON file, `ALL_CARDS` in `App.jsx`, `LANGUAGES` in `Header.jsx`, and
   `hljs.registerLanguage` in `Card.jsx`.
 
+## Code standards
+
+Rules: `~/Documents/claude/projects/code-standards/core.md`. `npm run format` writes the shared Prettier formatting (110
+characters). `npm run validate` runs lint (Oxlint, shared rules), formatting and the tests; it passes before every commit, and
+GitHub runs it plus the build on every PR.
+
+Tests are in `test/`: when a card comes back, the decks, every card file (own id, four different quiz options, a right answer)
+and the page itself.
+
 ## Gotchas
+
+- Everything saved goes through `useLocalStorage`: it follows other open tabs, warns at the top of the page when saving fails,
+  and sets unreadable data aside under `<key>:unreadable` instead of saving over it. Don't call `localStorage` directly.
+- Shortcuts on `window` start with `keyIsTaken` (`src/utils/keys.js`), or Enter on a button reached with Tab also flips the card.
 
 - New Python cards were run on Python 3.12 (`uv python find 3.12`) and the new Go cards
   compile and pass `go vet` as written. PHP isn't installed on the Mac mini, so PHP cards are
@@ -45,7 +60,7 @@ spaced repetition, a quiz mode, bookmarks and notes. React 18 + Vite 5, no backe
 
 ## Open work
 
-Priority order. Last updated 2026-11-28.
+Priority order. As of 2026-12-24.
 
 1. **Waiting on Mario: pick improvements** (proposed 2026-11-28):
    - Re-show "Hard" cards later in the same session (right now Hard = 12h and the card leaves the deck).
@@ -57,4 +72,6 @@ Priority order. Last updated 2026-11-28.
    classes 8.2, first-class callables `strlen(...)`, attributes), Go (iterators 1.23, embed, slog).
 3. Content review leftovers (2026-11-28 fact-check fixed ~60 issues; these were judged optional):
    JS cards js-misc-03 is still a grab-bag snippet; Go snippets mix package-level and statement code.
-4. No tests or lint. If the app grows, add Vitest for `calculateNext`/`getDueCards` first.
+
+Code standards are done ([PR #5](https://github.com/webdevmario/recall/pull/5), 2026-12-24): formatting, lint, checks on
+GitHub, a message when saving fails or the page breaks, and the first tests. Dependency upgrades come later.

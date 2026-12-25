@@ -1,5 +1,5 @@
-import { useCallback } from 'react';
-import { useLocalStorage } from './useLocalStorage.js';
+import { useCallback } from "react";
+import { useLocalStorage } from "./useLocalStorage.js";
 
 /**
  * Simplified SM-2 spaced repetition algorithm.
@@ -65,7 +65,7 @@ export function calculateNext(cardState, rating, now = Date.now()) {
 }
 
 export function useSpacedRepetition() {
-  const [cardStates, setCardStates] = useLocalStorage('progress', {});
+  const [cardStates, setCardStates] = useLocalStorage("progress", {});
 
   const rateCard = useCallback(
     (cardId, rating) => {
@@ -74,13 +74,10 @@ export function useSpacedRepetition() {
         return { ...prev, [cardId]: calculateNext(current, rating) };
       });
     },
-    [setCardStates]
+    [setCardStates],
   );
 
-  const getCardState = useCallback(
-    (cardId) => cardStates[cardId] || INITIAL_STATE,
-    [cardStates]
-  );
+  const getCardState = useCallback((cardId) => cardStates[cardId] || INITIAL_STATE, [cardStates]);
 
   /**
    * Cards due for review: never-seen cards keep their deck order and come
@@ -98,7 +95,7 @@ export function useSpacedRepetition() {
       overdue.sort((a, b) => cardStates[a.id].nextReview - cardStates[b.id].nextReview);
       return [...overdue, ...fresh];
     },
-    [cardStates]
+    [cardStates],
   );
 
   /** Stats for the given set of cards (e.g. the current language). */
@@ -121,7 +118,7 @@ export function useSpacedRepetition() {
       }
       return { reviewed, mastered, struggling, due, total: cards.length };
     },
-    [cardStates]
+    [cardStates],
   );
 
   const resetAll = useCallback(() => setCardStates({}), [setCardStates]);

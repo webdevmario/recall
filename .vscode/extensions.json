@@ -1,8 +1,8 @@
 {
-	"recommendations": [
-		"esbenp.prettier-vscode",
-		"dsznajder.es7-react-js-snippets",
-		"christian-kohler.path-intellisense",
-		"usernamehw.errorlens"
-	]
+  "recommendations": [
+    "esbenp.prettier-vscode",
+    "dsznajder.es7-react-js-snippets",
+    "christian-kohler.path-intellisense",
+    "usernamehw.errorlens"
+  ]
 }
